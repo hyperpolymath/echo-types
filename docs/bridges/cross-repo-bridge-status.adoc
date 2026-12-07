@@ -237,8 +237,9 @@ pending owner decision).
 hub ceilings, weighted residue measure), squeakwell `+docs/ROUTE-PLAN.adoc+`
 |*Theory landed, pointwise.* Partial sections with the resolve-parametric
 merge (a resolver-parametric merge algebra, the partial-section companion
-verisimdb’s CROSS-REPO-MAP flagged; not a join for the information order,
-`+NoJoin.no-common-upper-bound+`), guarded fill (inflationary, not monotone), the
+verisimdb’s CROSS-REPO-MAP flagged; not, in general, a join for the
+information order: `+NoJoin.disagree-no-upper-bound+` rules out a common upper
+bound for sections that disagree at an index), guarded fill (inflationary, not monotone), the
 restriction fibre (fragment observation fidelity), binary and `+Fin n+`
 narrowing with `+narrow-shrinks+` on the honest count. Checked here with
 Agda 2.7.0.1 and the pinned stdlib / absolute-zero; Recovery.v with Coq

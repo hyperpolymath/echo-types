@@ -15,9 +15,11 @@
 -- `M` (so the eight-slot octad is one instance). This is the
 -- partial-section companion to Octad.v R1–R3 that
 -- verisimdb/formal/CROSS-REPO-MAP.adoc flagged as missing. It is a
--- resolver-parametric merge algebra, NOT a join-semilattice for the
--- information order `_⊑_`: `NoJoin.no-common-upper-bound` exhibits two
--- sections with no common upper bound at all.
+-- resolver-parametric merge algebra, not in general a join-semilattice
+-- for the information order `_⊑_`: `NoJoin.disagree-no-upper-bound`
+-- proves that two sections holding different values at one index have
+-- no common upper bound at all (`NoJoin.no-common-upper-bound` is a
+-- concrete Bool instance).
 --
 -- Everything is stated POINTWISE (equalities at each `m`), never as an
 -- equality of functions, so the module is funext-free. Octad.v proves
@@ -52,7 +54,8 @@
 --   * ⊑-refl, ⊑-trans
 --   * merge-comm, merge-assoc, merge-idem
 --   * fill-guarded, fill-inflationary, fill-not-monotone
---   * no-common-upper-bound (merge is not a join for `_⊑_`)
+--   * disagree-no-upper-bound, no-common-upper-bound (merge is not, in
+--     general, a join for `_⊑_`)
 --   * restrict-fibre-agree, restrict-blind, restrict-echo
 
 module EchoPartialSection where
@@ -60,6 +63,7 @@ module EchoPartialSection where
 open import Level                                 using (Level; _⊔_)
 open import Data.Bool.Base                        using (Bool; true; false; if_then_else_)
 open import Data.Maybe.Base                       using (Maybe; just; nothing)
+open import Data.Maybe.Properties                 using (just-injective)
 open import Data.Product.Base                     using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Empty                            using (⊥)
 open import Relation.Nullary                      using (¬_)
@@ -246,17 +250,30 @@ module FillNotMonotone where
       absurd ()
 
 ----------------------------------------------------------------------
--- `merge` is not a join for `_⊑_` (counter-model).
+-- `merge` is not, in general, a join for `_⊑_`.
 --
 -- `merge-comm` / `merge-assoc` / `merge-idem` are algebraic laws of a
 -- resolver-parametric merge; they do NOT make `merge resolve` a least
 -- upper bound in the information order. `_⊑_` keeps every present
 -- value unchanged, so two sections holding different values at one
 -- index have no common upper bound at all, whatever `resolve` does.
+-- When no two sections can disagree (a bundle with at most one value at
+-- each index, such as the unit type) this obstruction does not arise;
+-- no positive least-upper-bound result is stated here.
 ----------------------------------------------------------------------
 
 module NoJoin where
 
+  -- General form: two sections that hold different values at one index
+  -- have no common upper bound, for every bundle and every `resolve`.
+  disagree-no-upper-bound :
+    {M : Set ℓm} {V : M → Set ℓv} {s s′ : PartialSection M V}
+    (m : M) (a b : V m) → s m ≡ just a → s′ m ≡ just b → ¬ (a ≡ b) →
+    ¬ Σ (PartialSection M V) (λ t → (s ⊑ t) × (s′ ⊑ t))
+  disagree-no-upper-bound m a b sa sb a≢b (t , p , q) =
+    a≢b (just-injective (trans (sym (p m a sa)) (q m b sb)))
+
+  -- Concrete instance: two constant Bool-valued sections.
   V₁ : Bool → Set
   V₁ _ = Bool
 
@@ -266,11 +283,8 @@ module NoJoin where
 
   no-common-upper-bound :
     ¬ Σ (PartialSection Bool V₁) (λ t → (yes ⊑ t) × (no ⊑ t))
-  no-common-upper-bound (t , y , n) =
-    absurd (trans (sym (y true true refl)) (n true false refl))
-    where
-      absurd : just true ≡ just false → ⊥
-      absurd ()
+  no-common-upper-bound =
+    disagree-no-upper-bound {s = yes} {s′ = no} true true false refl refl (λ ())
 
 ----------------------------------------------------------------------
 -- Companion remark.

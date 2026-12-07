@@ -660,7 +660,8 @@ open EchoPartialSection.FillNotMonotone using
   ( fill-not-monotone
   )
 open EchoPartialSection.NoJoin using
-  ( no-common-upper-bound
+  ( disagree-no-upper-bound
+  ; no-common-upper-bound
   )
 
 open import EchoThermodynamics using
