@@ -8,7 +8,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/governance.yml':
         - 'metadatastician/standards@ba640e9a57f22608710ffecdca282074eac55a0b'
     '.github/workflows/hypatia-scan.yml':
@@ -17,8 +17,7 @@ workflows:
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124'
-        - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
-        - 'hyperpolymath/gitbot-fleet@8bdf5a3c4b1866e898b0abfbd10f0ad401a5ebdf'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/label-triage.yml': []
     '.github/workflows/labels.yml': []
     '.github/workflows/metadata.yml':
@@ -31,7 +30,7 @@ workflows:
         - 'actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9'
     '.github/workflows/push-email-notify.yml':
         - 'hyperpolymath/smtp-notify-action@e384daf6167a7a7567642d6a62060106244d2413'
-        - 'step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c'
+        - 'step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab'
     '.github/workflows/scorecard.yml':
         - 'metadatastician/standards@ba640e9a57f22608710ffecdca282074eac55a0b'
     '.github/workflows/secret-scanner.yml':
@@ -94,9 +93,9 @@ dependencies:
         commit: 'sha1-54075bcc5e249e4758d363f27d099f55d843f124'
         owner_id: 47606891
         repo_id: 331103973
-    'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3':
+        ref: 'v4.39.6'
+        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
         owner_id: 9919
         repo_id: 259445878
     'github/codeql-action@b96794f015dfd88f77b49b1c93e0fa7110f94c63':
@@ -104,15 +103,6 @@ dependencies:
         commit: 'sha1-b96794f015dfd88f77b49b1c93e0fa7110f94c63'
         owner_id: 9919
         repo_id: 259445878
-    'hyperpolymath/gitbot-fleet@8bdf5a3c4b1866e898b0abfbd10f0ad401a5ebdf':
-        ref: '8bdf5a3c4b1866e898b0abfbd10f0ad401a5ebdf'
-        commit: 'sha1-8bdf5a3c4b1866e898b0abfbd10f0ad401a5ebdf'
-        owner_id: 6759885
-        repo_id: 1127765949
-        uses:
-            - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
     'hyperpolymath/smtp-notify-action@e384daf6167a7a7567642d6a62060106244d2413':
         ref: 'v0.5.1'
         commit: 'sha1-e384daf6167a7a7567642d6a62060106244d2413'
@@ -152,9 +142,9 @@ dependencies:
         commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'
         owner_id: 108928776
         repo_id: 512644635
-    'step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c':
-        ref: 'v2.23.0'
-        commit: 'sha1-aebdcf6156ab6691adf63218240e476564a1ed4c'
+    'step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab':
+        ref: 'v2.24.0'
+        commit: 'sha1-a0aec960f8e7f7f2a0335a089fb53d28a4bedeab'
         owner_id: 88700172
         repo_id: 422287306
     'webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555':
