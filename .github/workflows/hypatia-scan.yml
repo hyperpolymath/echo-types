@@ -26,7 +26,7 @@ jobs:
   fleet:
     permissions:
       contents: read
-    uses: hyperpolymath/gitbot-fleet/.github/workflows/fleet-report-back-reusable.yml@8bdf5a3c4b1866e898b0abfbd10f0ad401a5ebdf
+    uses: hyperpolymath/gitbot-fleet/.github/workflows/fleet-report-back-reusable.yml@8fd4c70c68e7acba95e96f87fd78554f126fdb2e
     with:
       enrolment: .gitbot-fleet/enrolment.json
       artifact-name: fleet-report-backs
@@ -118,7 +118,7 @@ jobs:
 
       - name: Upload Hypatia SARIF to GitHub Code Scanning
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: hypatia.sarif
           category: hypatia
