@@ -108,7 +108,7 @@ with `U_r = Id` at every grade.
   modules (warm, stdlib interfaces prebuilt), not for the stdlib cone. Local
   runs on an uncommitted tree are not receipts.
 * Rocq (Coq 8.18.0) and Lean 4.30.0 re-proofs of eleven headlines, no
-  axioms: `proofs/RECHECK-EchoLossVariance.adoc` (second PR).
+  axioms: link:../../../proofs/RECHECK-EchoLossVariance.adoc[`proofs/RECHECK-EchoLossVariance.adoc`]. Not yet `RECONCILED`.
 * Grade: none asserted. `PWG-3` needs a clean-commit cold receipt;
   `PWG-2ii` additionally needs the owner's `RECONCILED` acceptance of the
   statement comparison.

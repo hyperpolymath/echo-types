@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2025-2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= EchoLossVariance (V1–V4): Agda source, Rocq and Lean recheck legs
+:toc:
+
+The per-theorem record asked for by PROOF-POLICY §2.2, §5 and §8.5, covering
+the headlines of `proofs/agda/EchoLossVariance.agda` and the grade laws it
+uses from `proofs/agda/EchoLoss.agda` (decision
+link:../docs/echo-types/decisions/loss-variance.adoc[D-2026-12-15]). The Agda
+proof is the source of truth.
+
+[IMPORTANT]
+====
+*Grade: none yet.* The Agda source and both legs have been checked locally.
+The legs are `PROVEN` with no axioms. They are *not* `RECONCILED`: the
+statement comparison below was written by an agent and awaits the owner's
+acceptance (§2.2). Until it is accepted, neither leg counts towards a grade
+(§8.2). `PWG-3` needs a clean-commit cold receipt for the Agda source;
+`PWG-2ii` additionally needs `RECONCILED` legs.
+====
+
+== Ledger
+
+[cols="2,1,1,1,1,3",options="header"]
+|===
+|Leg |Route |§5 token |§2.2 state |Axioms |Check
+
+|Agda (source)
+|—
+|`PROVEN`
+|`AGDA-VERIFIED`
+|none
+|Local, pinned Agda 2.7.0.1; see "Checks". No receipt yet.
+
+|Rocq
+|`re-proved`
+|`PROVEN`
+|not yet `RECONCILED`
+|none (`Print Assumptions`: closed, 11 of 11)
+|`proofs/rocq/EchoLossVariance.v`, Coq 8.18.0.
+
+|Lean 4
+|`re-proved`
+|`PROVEN`
+|not yet `RECONCILED`
+|none (`#print axioms`: none, 11 of 11)
+|`proofs/lean4/EchoLossVariance.lean`, Lean 4.30.0, core only.
+|===
+
+*Why re-proved, not transported.* As for `EchoSearchExample`: no
+Agda→Dedukti→Rocq/Lean pipeline is set up, and no released Lambdapi Lean
+exporter exists. The statements are small, so a clause-for-clause re-proof
+is the direct route.
+
+== Statement correspondence
+
+Each target restates the Agda definitions clause for clause.
+
+[cols="1,3,2,2",options="header"]
+|===
+|Agda |Statement |Rocq |Lean 4
+
+|`Loss`, `_⊗_`, `_≤L_`
+|`fin ℕ \| inf`; `fin m ⊗ fin n = fin (m + n)`, otherwise `inf`; `_≤L_` by recursion on both grades (`m ≤ n`, `⊤` towards `inf`, `⊥` from `inf` to `fin`)
+|`Loss`, `mul`, `le`
+|`Loss`, `mul`, `le`
+
+|`D`, `mapD`
+|`D (fin n) A = A`, `D inf A = ⊤`
+|`D`, `mapD` (`unit`)
+|`D`, `mapD` (`Unit`)
+
+|`subst (λ k → D k A)`
+|grade transport
+|`castD` (`eq_rect`)
+|`castD` (`cast`)
+
+|`μ-unitˡ`, `μ-unitʳ`, `μ-assoc`
+|`subst … (⊗-identityˡ r) (μ 0L r (η x)) ≡ x`; `subst … (⊗-identityʳ r) (μ r 0L (mapD r η x)) ≡ x`; `subst … (⊗-assoc r s t) (μ (r ⊗ s) t (μ r s x)) ≡ μ r (s ⊗ t) (mapD r (μ s t) x)`
+|`mu_unit_l`, `mu_unit_r`, `mu_assoc`
+|`muUnitL`, `muUnitR`, `muAssoc`
+
+|`μ-natural`
+|`μ r s (mapD r (mapD s f) x) ≡ mapD (r ⊗ s) f (μ r s x)`
+|`mu_natural`
+|`muNatural`
+
+|`μ-degrade`
+|`μ r′ s′ (degrade p (mapD r (degrade q) x)) ≡ degrade (⊗-mono p q) (μ r s x)`
+|`mu_degrade`
+|`muDegrade`
+
+|`no-recovery-ordered`
+|`∀ E → E inf ⊥ → ¬ RecoveryOrdered E`
+|`no_recovery_ordered` (`Empty_set`)
+|`noRecoveryOrdered` (`Empty`)
+
+|`no-all-grade-counit`
+|`∀ E → E inf ⊥ → ¬ (∀ r {A} → E r A → A)`
+|`no_all_grade_counit`
+|`noAllGradeCounit`
+
+|`D-no-recovery-ordered`
+|`¬ RecoveryOrdered D`
+|`d_no_recovery_ordered`
+|`dNoRecoveryOrdered`
+
+|`δ-coassoc` (boundary)
+|`mapD r (δ s t) (δ r (s ⊗ t) (subst … (⊗-assoc r s t) x)) ≡ δ r s (δ (r ⊗ s) t x)`
+|`delta_coassoc`
+|`deltaCoassoc`
+
+|`recover-μ-map`
+|`recover (m + n) (μ (fin m) (fin n) x) ≡ recover m (mapD (fin m) (recover n) x)`
+|`recover_mu_map`
+|`recoverMuMap`
+
+|`recover-fibre-exact`
+|`recover n (mapD (fin n) (decode f) (mapD (fin n) (encode f) x)) ≡ recover n x`
+|`recover_fibre_exact` (`sigT`)
+|`recoverFibreExact` (`PSigma`)
+|===
+
+== Residual differences and assumptions
+
+. *Identity type and transport.* Agda's `_≡_` is used under `--without-K`;
+  the transport lemma `subst≡coeD` reduces `subst` to a grade-recursive
+  coercion with no constructor-injectivity match. Rocq's `castD_fin` uses
+  `Eqdep_dec.UIP_dec` over decidable equality on `Loss` (axiom-free, the
+  Rocq analogue of Agda's `Loss-isSet`). Lean's `Eq` has definitional proof
+  irrelevance, so K holds there: the Lean leg is checked in a strictly
+  stronger theory.
+. *Order.* Agda's `_≤_` on ℕ is a data type in `Set`; in Rocq and Lean it is
+  a `Prop`. `_≤L_` is a function into `Set` in Agda and into `Prop` in both
+  targets.
+. *Empty and unit.* Agda's `⊥` and `⊤` are rendered as `Empty_set`/`unit`
+  (Rocq) and `Empty`/`Unit` (Lean). The refutations are stated for carriers
+  `E : Loss → Type → Type`.
+. *Universes.* Agda's `D` is `Loss → Set → Set` (level 0); both targets use
+  `Type` at the lowest level the statement needs.
+. *Scope.* Not restated: `mapD-id`, `mapD-∘`, `degrade-trans`,
+  `degrade-natural`, `δ-counitˡ`, `δ-counitʳ`, `δ-degrade`, `recover-degrade`,
+  `fibre-μ`, the `⊕` semiring laws and `≤L⇔⊕`. They are Agda-only facts
+  here. The Lean leg also re-proves `mapDId` and `mapDComp` without
+  `#print axioms` lines; these are not headlines.
+
+== Checks
+
+* Agda: see D-2026-12-15 "Checks and grade". Local runs, not receipts.
+* Rocq and Lean: `bash scripts/check-recheck.sh all` passes locally with
+  Coq 8.18.0 and Lean 4.30.0 from `scripts/setup-recheck.sh`:
+  `Rocq leg EchoLossVariance: OK (11 headlines and 11 checks in all, no
+  axioms)`, `Lean leg EchoLossVariance: OK (11 headlines and 11 checks in
+  all, no axioms)`. The existing `EchoSearchExample` legs still pass under
+  the generalised script. CI's `rocq-recheck` and `lean-recheck` jobs run the
+  same script, so their run on this pull request is the first receipt.

@@ -209,7 +209,8 @@ include some definitions as well as theorems): `PWG-1` 0, `PWG-2ii` 5,
 `PWG-2i` 0, `PWG-3` 31, `ungraded` 739. The graded names are those of
 ET-1..ET-21; every other pin is `ungraded` because no row records it. ET-22..ET-25
 (2026-12-15) are `pending`: they postdate the census, and no clean-commit
-receipt yet covers them. The
+receipt yet covers them. Rocq and Lean re-prove eleven of their headlines with no axioms
+(link:proofs/RECHECK-EchoLossVariance.adoc[record]); the legs are not yet `RECONCILED`. The
 scope notes of the design audit below apply to the graded rows.
 
 A later commit that changes a file in the receipt's manifests is not
