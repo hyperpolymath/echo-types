@@ -359,6 +359,11 @@ PR workflow results are tracked in link:../audit/2026-11-06-repository-readiness
   is explicit in the interface and discharged for Nat in the model; no global
   funext/UIP is introduced. Ordered grade-change proofs retain their recorded
   Cubical transport computation limitations.
+* `EchoLoss` and `EchoLossVariance` [REAL]: Loss = ℕ ∪ {∞} (min-plus) and V1–V4 —
+  a graded monad (home) on `D (fin n) A = A`, `D inf A = ⊤`; recovery-direction
+  and all-grade counits refuted for any carrier with total erasure; the bare
+  graded comonad on the same carrier proved as a boundary; finite-grade recovery
+  compatible with `μ`. See `decisions/loss-variance.adoc`.
 * `EchoNaturalityIndependence`: stdlib-only one-object categorical countermodel,
   rather than an inhabitant of the polymorphic graded-comonad record.
 * `EchoThinPreorderExample`: derived from `Echo.Index.ThinPoset`, showing the
