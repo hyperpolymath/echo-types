@@ -200,7 +200,6 @@ checker image.
 | `recover-μ-map`, `recover-degrade`, `recover-fibre-exact`, `fibre-μ` (`EchoLossVariance`)
 | `recover (m + n) (μ (fin m) (fin n) x) ≡ recover m (mapD (fin m) (recover n) x)`; `recover n (mapD (fin n) (decode f) (mapD (fin n) (encode f) x)) ≡ recover n x`. Recovery exists exactly on finite grades and composes with `μ`; at `inf` it is refuted (ET-24).
 | pending
-| `PWG-2ii`
 |===
 
 Census (PROOF-POLICY §8.4), counted per name over the 775 distinct names in
