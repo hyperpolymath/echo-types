@@ -11,12 +11,21 @@ proof is the source of truth.
 
 [IMPORTANT]
 ====
-*Grade: none yet.* The Agda source and both legs have been checked locally.
-The legs are `PROVEN` with no axioms. They are *not* `RECONCILED`: the
-statement comparison below was written by an agent and awaits the owner's
-acceptance (§2.2). Until it is accepted, neither leg counts towards a grade
-(§8.2). `PWG-3` needs a clean-commit cold receipt for the Agda source;
-`PWG-2ii` additionally needs `RECONCILED` legs.
+*Grade: `PWG-2ii` for the eleven rechecked headlines, not rested on axioms.*
+The Agda source is `PROVEN`. Both recheck legs (Rocq and Lean) are
+kernel-checked as `PROVEN` with no axioms, and are `RECONCILED` (§2.2), so
+both legs count (§8.2). The other `EchoLossVariance` names in PROOF-STATUS
+rows ET-22..ET-25 are not rechecked and stay at `PWG-3`.
+
+*How the legs were reconciled.* An agent wrote the statement comparison
+below. The owner accepted it on 2026-12-15, in the session that authored
+it, by instruction ("accept the statement comparison for the Rocq and Lean
+legs"). The record does not show a separate line-by-line review. Treat the
+comparison, the residual differences and the owner's acceptance together as
+the bridge record.
+
+`PWG-1` additionally needs these receipts on a commit of `main` with a
+pinned checker image. The receipts below are on a pull-request head.
 ====
 
 == Ledger
@@ -30,19 +39,19 @@ acceptance (§2.2). Until it is accepted, neither leg counts towards a grade
 |`PROVEN`
 |`AGDA-VERIFIED`
 |none
-|Local, pinned Agda 2.7.0.1; see "Checks". No receipt yet.
+|CI `cold-check` at `e8bee36`; see "Receipts".
 
 |Rocq
 |`re-proved`
 |`PROVEN`
-|not yet `RECONCILED`
+|`RECONCILED`
 |none (`Print Assumptions`: closed, 11 of 11)
 |`proofs/rocq/EchoLossVariance.v`, Coq 8.18.0.
 
 |Lean 4
 |`re-proved`
 |`PROVEN`
-|not yet `RECONCILED`
+|`RECONCILED`
 |none (`#print axioms`: none, 11 of 11)
 |`proofs/lean4/EchoLossVariance.lean`, Lean 4.30.0, core only.
 |===
@@ -154,3 +163,29 @@ Each target restates the Agda definitions clause for clause.
   all, no axioms)`. The existing `EchoSearchExample` legs still pass under
   the generalised script. CI's `rocq-recheck` and `lean-recheck` jobs run the
   same script, so their run on this pull request is the first receipt.
+
+== Receipts
+
+All three on source commit `e8bee360a94cbedaf39a8fd0f6f272286ee239a6` (head
+of echo-types#394, which contains #393's `e8eb5ff`), GitHub Actions run
+https://github.com/hyperpolymath/echo-types/actions/runs/49498685095[49498685095],
+all `success`:
+
+* `cold-check`: Agda 2.7.0.1 from `scripts/setup-agda.sh` (stdlib `8326c74`,
+  absolute-zero `8a3162a`), `--no-libraries --ignore-interfaces --safe
+  --without-K --cubical-compatible`, over the `All` closure, which imports
+  `EchoLoss` and `EchoLossVariance`.
+* `Rocq recheck leg` (Coq 8.18.0) and `Lean recheck leg` (Lean 4.30.0):
+  `scripts/check-recheck.sh`, eleven `EchoLossVariance` headlines each, no
+  axioms.
+
+Source hashes at that commit (sha256): `proofs/agda/EchoLoss.agda`
+`ca21d7f4ac5194ed12f9b7c7a827eda71a3e9ca8fa0a0e1956540eb8e6b0fa10`,
+`proofs/agda/EchoLossVariance.agda`
+`2501c4ec06f7fe5257f8dfd70122273298e36bea7c47bf09708bd1cea9d3e6a5`,
+`proofs/rocq/EchoLossVariance.v`
+`8e59dd092db2386c90bdc1c90ac735a970556797dd40c2b4fd347911459c8297`,
+`proofs/lean4/EchoLossVariance.lean`
+`b2b4847cefe411c05502a98c8444b77c44dcd419466fa2e5dd93ab1b12906560`.
+A later commit that changes any of these files is not described by these
+receipts.
