@@ -13,23 +13,27 @@ case "$want" in
 esac
 printf 'Source commit: %s\n' "$(git rev-parse HEAD)"
 
-# The five headlines of the PWG record (PROOF-STATUS.adoc). Each must have its
-# own assumption check: a check on a supporting lemma never stands in for one.
-rocq_headlines=(search_double_6_decided search_as_echo search_as_cost search_as_dec search_as_feasible)
-lean_headlines=(searchDouble6Decided searchAsEcho searchAsCost searchAsDec searchAsFeasible)
+# Each leg file and the headlines of its PWG record (PROOF-STATUS.adoc). Each
+# headline must have its own assumption check: a check on a supporting lemma
+# never stands in for one.
+legs=(EchoSearchExample EchoLossVariance)
+rocq_headlines_EchoSearchExample=(search_double_6_decided search_as_echo search_as_cost search_as_dec search_as_feasible)
+lean_headlines_EchoSearchExample=(searchDouble6Decided searchAsEcho searchAsCost searchAsDec searchAsFeasible)
+rocq_headlines_EchoLossVariance=(mu_unit_l mu_unit_r mu_assoc mu_natural mu_degrade no_recovery_ordered no_all_grade_counit d_no_recovery_ordered delta_coassoc recover_mu_map recover_fibre_exact)
+lean_headlines_EchoLossVariance=(muUnitL muUnitR muAssoc muNatural muDegrade noRecoveryOrdered noAllGradeCounit dNoRecoveryOrdered deltaCoassoc recoverMuMap recoverFibreExact)
 
-if [ "$want" = all ] || [ "$want" = rocq ]; then
-  v=proofs/rocq/EchoSearchExample.v
-  coqc --version
-  if ! out="$(cd proofs/rocq && coqc -q EchoSearchExample.v 2>&1)"; then
+check_rocq() {
+  local leg="$1" v="proofs/rocq/$1.v" out n_closed n_print h
+  local -n heads="rocq_headlines_$1"
+  if ! out="$(cd proofs/rocq && coqc -q "$leg.v" 2>&1)"; then
     printf '%s\n' "$out"
-    printf 'Rocq leg: coqc failed\n' >&2
+    printf 'Rocq leg %s: coqc failed\n' "$leg" >&2
     exit 1
   fi
   printf '%s\n' "$out"
-  for h in "${rocq_headlines[@]}"; do
+  for h in "${heads[@]}"; do
     if ! grep -qx "Print Assumptions $h\." "$v"; then
-      printf 'Rocq leg: no Print Assumptions for headline %s\n' "$h" >&2
+      printf 'Rocq leg %s: no Print Assumptions for headline %s\n' "$leg" "$h" >&2
       exit 1
     fi
   done
@@ -37,39 +41,50 @@ if [ "$want" = all ] || [ "$want" = rocq ]; then
   n_closed="$(printf '%s\n' "$out" | grep -c '^Closed under the global context$' || true)"
   n_print="$(grep -c '^Print Assumptions' "$v")"
   if [ "$n_closed" -ne "$n_print" ]; then
-    printf 'Rocq leg: %s of %s Print Assumptions closed\n' "$n_closed" "$n_print" >&2
+    printf 'Rocq leg %s: %s of %s Print Assumptions closed\n' "$leg" "$n_closed" "$n_print" >&2
     exit 1
   fi
-  rm -f proofs/rocq/*.vo proofs/rocq/*.vok proofs/rocq/*.vos proofs/rocq/*.glob proofs/rocq/.*.aux
-  printf 'Rocq leg: OK (%s headlines and %s checks in all, no axioms)\n' \
-    "${#rocq_headlines[@]}" "$n_print"
-fi
+  printf 'Rocq leg %s: OK (%s headlines and %s checks in all, no axioms)\n' \
+    "$leg" "${#heads[@]}" "$n_print"
+}
 
-if [ "$want" = all ] || [ "$want" = lean ]; then
-  lean="${LEAN:?set LEAN to the lean binary}"
+check_lean() {
+  local leg="$1" f="proofs/lean4/$1.lean" out n_free n_print h
+  local -n heads="lean_headlines_$1"
   "$lean" --version
-  if ! out="$("$lean" proofs/lean4/EchoSearchExample.lean 2>&1)"; then
+  if ! out="$("$lean" "$f" 2>&1)"; then
     printf '%s\n' "$out"
-    printf 'Lean leg: lean failed\n' >&2
+    printf 'Lean leg %s: lean failed\n' "$leg" >&2
     exit 1
   fi
   printf '%s\n' "$out"
   if printf '%s\n' "$out" | grep -qE 'error|warning|sorry|depends on axioms'; then
-    printf 'Lean leg: error, warning, sorry or axiom reported\n' >&2
+    printf 'Lean leg %s: error, warning, sorry or axiom reported\n' "$leg" >&2
     exit 1
   fi
-  for h in "${lean_headlines[@]}"; do
-    if ! printf '%s\n' "$out" | grep -qF "'EchoSearchExample.$h' does not depend on any axioms"; then
-      printf 'Lean leg: headline %s has no axiom-free #print axioms result\n' "$h" >&2
+  for h in "${heads[@]}"; do
+    if ! printf '%s\n' "$out" | grep -qF "'$leg.$h' does not depend on any axioms"; then
+      printf 'Lean leg %s: headline %s has no axiom-free #print axioms result\n' "$leg" "$h" >&2
       exit 1
     fi
   done
   n_free="$(printf '%s\n' "$out" | grep -c 'does not depend on any axioms' || true)"
-  n_print="$(grep -c '^#print axioms' proofs/lean4/EchoSearchExample.lean)"
+  n_print="$(grep -c '^#print axioms' "$f")"
   if [ "$n_free" -ne "$n_print" ]; then
-    printf 'Lean leg: %s of %s #print axioms axiom-free\n' "$n_free" "$n_print" >&2
+    printf 'Lean leg %s: %s of %s #print axioms axiom-free\n' "$leg" "$n_free" "$n_print" >&2
     exit 1
   fi
-  printf 'Lean leg: OK (%s headlines and %s checks in all, no axioms)\n' \
-    "${#lean_headlines[@]}" "$n_print"
+  printf 'Lean leg %s: OK (%s headlines and %s checks in all, no axioms)\n' \
+    "$leg" "${#heads[@]}" "$n_print"
+}
+
+if [ "$want" = all ] || [ "$want" = rocq ]; then
+  coqc --version
+  for leg in "${legs[@]}"; do check_rocq "$leg"; done
+  rm -f proofs/rocq/*.vo proofs/rocq/*.vok proofs/rocq/*.vos proofs/rocq/*.glob proofs/rocq/.*.aux
+fi
+
+if [ "$want" = all ] || [ "$want" = lean ]; then
+  lean="${LEAN:?set LEAN to the lean binary}"
+  for leg in "${legs[@]}"; do check_lean "$leg"; done
 fi
