@@ -267,6 +267,16 @@ kernel** — the boundary is real and lives outside this core.
   The accepted `grade-change-compose` and `grade-change-δ` proofs retain the
   recorded Cubical transport computation warnings.
 
+| *Derived — Loss-graded variance (2026-12-15)*
+| `EchoLoss`, `EchoLossVariance`
+| `EchoLoss` is the min-plus grade ℕ ∪ {∞} with the computing loss order
+  `_≤L_`; it imports stdlib only. `EchoLossVariance` imports `EchoLoss` and
+  `EchoTotalCompletion`. It proves a graded monad on the retained-residue
+  carrier, refutes counit-plus-recovery-direction and all-grade-counit
+  structure for any carrier with total erasure, and proves that the same
+  carrier also has a bare graded comonad (so no blanket comonad ban is
+  claimed). Decision D-2026-12-15 (`decisions/loss-variance.adoc`).
+
 | *Derived — independent countermodels (2026-11-06)*
 | `EchoNaturalityIndependence`, `EchoThinPreorderExample`
 | The former is stdlib-only: a one-object category of Boolean endomorphisms
