@@ -180,13 +180,36 @@ checker image.
 | `search-double-6-decided`, `search-as-echo`, `search-as-cost`, `search-as-dec`, `search-as-feasible` (`EchoSearchExample`)
 | The worked axis-8 search exhibit. Rocq and Lean re-prove each headline with no axioms; both legs are `RECONCILED` (link:proofs/RECHECK-EchoSearchExample.adoc[record]).
 | `PWG-2ii`
+
+| ET-22 (V1)
+| `D`, `mapD`, `mapD-id`, `mapD-∘` (`EchoLossVariance`)
+| `D (fin n) A = A`, `D inf A = ⊤`; `mapD r (λ a → a) x ≡ x` and `mapD r (λ a → g (f a)) x ≡ mapD r g (mapD r f x)`. The retained-residue modality over `Loss` (`EchoLoss`: ℕ ∪ {∞}, ⊕ = min, ⊗ = +). link:docs/echo-types/decisions/loss-variance.adoc[D-2026-12-15].
+| pending
+
+| ET-23 (V2)
+| `μ-unitˡ`, `μ-unitʳ`, `μ-assoc`, `μ-natural`, `μ-degrade`, `loss-graded-monad` (`EchoLossVariance`)
+| `subst (λ k → D k A) (⊗-identityˡ r) (μ 0L r (η x)) ≡ x`; `subst (λ k → D k A) (⊗-identityʳ r) (μ r 0L (mapD r η x)) ≡ x`; `subst (λ k → D k A) (⊗-assoc r s t) (μ (r ⊗ s) t (μ r s x)) ≡ μ r (s ⊗ t) (mapD r (μ s t) x)`; `μ` natural and compatible with subeffecting `degrade : r ≤L s → D r A → D s A` along `⊗-mono`. The home: a graded monad over `(Loss, ⊗, fin 0)`.
+| pending
+
+| ET-24 (V3)
+| `no-recovery-ordered`, `no-all-grade-counit`, `D-no-recovery-ordered`, `no-erase-retraction`; boundary `δ-counitˡ`, `δ-counitʳ`, `δ-coassoc`, `δ-degrade` (`EchoLossVariance`)
+| For any `E` with `E inf ⊥` inhabited: `¬ RecoveryOrdered E` (counit at `fin 0` plus `r ≤L s → E s A → E r A`) and `¬ (∀ r {A} → E r A → A)`. Boundary, proved: `D` also carries a bare graded comonad (`δ : D (r ⊗ s) A → D r (D s A)` with both counit laws and coassociativity). "No graded comonad over Loss" is false; only recovery-direction structure is refuted.
+| pending
+
+| ET-25 (V4)
+| `recover-μ-map`, `recover-degrade`, `recover-fibre-exact`, `fibre-μ` (`EchoLossVariance`)
+| `recover (m + n) (μ (fin m) (fin n) x) ≡ recover m (mapD (fin m) (recover n) x)`; `recover n (mapD (fin n) (decode f) (mapD (fin n) (encode f) x)) ≡ recover n x`. Recovery exists exactly on finite grades and composes with `μ`; at `inf` it is refuted (ET-24).
+| pending
+| `PWG-2ii`
 |===
 
 Census (PROOF-POLICY §8.4), counted per name over the 775 distinct names in
 the `using` clauses of `proofs/agda/Smoke.agda` at `7a78f1a` (the pins
 include some definitions as well as theorems): `PWG-1` 0, `PWG-2ii` 5,
 `PWG-2i` 0, `PWG-3` 31, `ungraded` 739. The graded names are those of
-ET-1..ET-21; every other pin is `ungraded` because no row records it. The
+ET-1..ET-21; every other pin is `ungraded` because no row records it. ET-22..ET-25
+(2026-12-15) are `pending`: they postdate the census, and no clean-commit
+receipt yet covers them. The
 scope notes of the design audit below apply to the graded rows.
 
 A later commit that changes a file in the receipt's manifests is not
