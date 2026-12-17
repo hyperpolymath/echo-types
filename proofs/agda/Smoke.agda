@@ -1188,6 +1188,26 @@ open import EchoVariance using
   ; writer-δ-section                 -- … both round-trips
   )
 
+-- V1–V4 (variance of the echo grade over Loss = ℕ ∪ {∞}, min-plus).
+-- Home: a graded MONAD over (Loss, ⊗, 0) with forget-direction
+-- subeffecting. Refuted for any carrier with total erasure: a counit with
+-- recovery-direction approximation, and an all-grade counit. NOT refuted
+-- (boundary): the bare graded comonad δ on the same carrier.
+open import EchoLoss using
+  ( Loss ; fin ; inf ; _⊗_ ; _⊕_ ; _≤L_ ; Loss-isSet
+  ; ⊗-identityˡ ; ⊗-identityʳ ; ⊗-assoc ; ⊗-distribˡ-⊕ ; ⊗-mono
+  ; ≤L-prop ; ≤L⇒⊕ ; ⊕⇒≤L
+  )
+open import EchoLossVariance using
+  ( D ; mapD ; mapD-id ; mapD-∘                          -- V1 modality + functor laws
+  ; η ; μ ; μ-unitˡ ; μ-unitʳ ; μ-assoc ; μ-natural      -- V2 graded monad
+  ; degrade ; degrade-trans ; μ-degrade ; loss-graded-monad -- V2 subeffecting + package
+  ; no-recovery-ordered ; no-all-grade-counit             -- V3 refutations (any carrier)
+  ; D-no-recovery-ordered ; D-no-all-grade-counit ; no-erase-retraction
+  ; δ ; δ-counitˡ ; δ-counitʳ ; δ-coassoc ; δ-degrade      -- V3 boundary: comonad NOT refuted
+  ; recover-μ-map ; recover-degrade ; recover-fibre-exact ; fibre-μ -- V4 recoverability
+  )
+
 open import EchoTropical using
   ( Candidate
   ; score

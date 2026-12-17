@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2025-2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= D-2026-12-15 — Variance of the echo grade over Loss (V1–V4)
+:revdate: 2026-12-15
+:status: CI receipts at e8bee36 (cold-check, Rocq, Lean); legs RECONCILED by owner acceptance 2026-12-15; PWG-2ii for the eleven rechecked headlines, PWG-3 for the rest
+
+== Question
+
+typed-wasm's `Echo.idr` mirrors the settled core (fibre, `HomOver`,
+`Displayed`, `EchoR` over the Loss instance) and defers the graded modality
+`D_r`: is it a graded comonad, a graded monad, or a graded adjunction? The
+hand-off brief asks for a non-experimental answer over
+Loss = ℕ ∪ {∞} (⊕ = min, ⊗ = +).
+
+== Answer
+
+Mechanised in `proofs/agda/EchoLoss.agda` (grade) and
+`proofs/agda/EchoLossVariance.agda` (V1–V4), main tree, in `All.agda` and
+pinned in `Smoke.agda`. Profile: `--safe --without-K --cubical-compatible`,
+checked with `-W error`; zero postulates in the first-party cone
+(`EchoLoss`, `EchoLossVariance`, `EchoTotalCompletion`, `Echo`).
+
+V1:: The retained-residue modality `D (fin n) A = A`, `D inf A = ⊤`, with
+`mapD`, `mapD-id`, `mapD-∘`, `mapD-cong`. The finite grade is static
+bookkeeping: what survived `n` units of loss. Only `inf` (total loss)
+changes the carrier.
+
+V2 (home):: A graded *monad* over `(Loss, ⊗, fin 0)`: `η`, `μ`, `μ-unitˡ`,
+`μ-unitʳ`, `μ-assoc` (grades transported by `subst` along the ⊗ laws),
+`η-natural`, `μ-natural`; subeffecting along the loss order (`degrade`,
+`degrade-refl`, `degrade-trans`, `degrade-natural`, `μ-degrade`); packaged as
+`loss-graded-monad : LossGradedMonad`.
+
+V3 (refuted):: For *any* carrier `E` with total erasure (`E inf ⊥`
+inhabited):
+* `no-recovery-ordered` — no counit at `fin 0` together with
+  recovery-direction approximation (`r ≤L s → E s ⇒ E r`). No law is
+  assumed, so every structure containing this data is refuted, including
+  every graded comonad whose approximation lowers loss.
+* `no-all-grade-counit` — no map `E r A → A` at every grade; hence no
+  graded adjunction with `U_r = Id` at every grade, whose counit at `inf`
+  would be such a map.
+* For `D`: `D-no-recovery-ordered`, `D-no-all-grade-counit`,
+  `no-erase-retraction`.
+
+V3 boundary (NOT refuted — proved):: The same carrier `D` also carries a
+bare graded *comonad* over `(Loss, ⊗, fin 0)`: `ε`, `δ`, `δ-counitˡ`,
+`δ-counitʳ`, `δ-coassoc`, and it is compatible with forget-direction
+degradation (`δ-degrade`).
+
+V4:: `recover n : D (fin n) A → A` exists exactly on finite grades.
+`recover-μ-map` (recovery composes with `μ` as `fin m ⊗ fin n = fin (m+n)`
+says), `recover-η`, `recover-degrade`, `recover-fibre-exact` (the exact fibre
+section/retraction of `EchoTotalCompletion` lifted through `D` is the
+identity after recovery) and `fibre-μ` (that lift commutes with `μ`). At
+`inf` recovery is refuted by V3.
+
+== Where this departs from the brief
+
+The brief's example refutation — "no graded comonad, since no
+loss-respecting ε : D_r A → A exists for r > 0" — is *false as stated* and
+is not what is proved:
+
+. A graded comonad needs a counit only at the unit grade, not for `r > 0`.
+. The V3 boundary proves a graded comonad on the very carrier of the home
+  monad; `EchoErasingGradedComonad` (`D 0 = A`, `D (suc n) = ⊤`) is a second,
+  independent one. The 2026-11-06 foundation audit already records that
+  erasure obstructions do not ban every graded comonad.
+. What *is* refutable, and is refuted, is recovery: lowering the grade
+  (recovery-direction approximation) or extracting at every grade.
+
+So the discriminator is the *direction of grade approximation*, not the
+grading monoid. The monad is the home because its operations are the ones
+a consumer sequencing lossy steps uses: `μ` accumulates loss, `η` is the
+lossless embedding, subeffecting forgets. The comonad exists on `D` only
+because finite grades retain content; it supplies no recovery.
+
+The adjunction option is not a competing variance: every graded monad is
+induced by a graded adjunction (graded Kleisli / Eilenberg–Moore; Fujii,
+Katsumata and Melliès). That statement is *cited, not mechanised* here, and
+V2 does not depend on it. The refuted adjunction is specifically the one
+with `U_r = Id` at every grade.
+
+== Relation to earlier records
+
+* R-2026-05-18 is honoured, not superseded. Its retraction concerns
+  reading the thin-poset `GEcho` reindexing as a graded comonad. `D` is a
+  different object; `GEcho` is not re-read; the comonad on `D` is recorded
+  as a boundary, not as the home.
+* The experimental R0–R4 line (`proofs/agda/experimental/echo-additive/`) is
+  left in place as the historical record. Its carriers (inert, faithful
+  stack `Dc`, writer) differ from `D`, and its 2026-11-06 current
+  interpretation forbids combining them into one verdict. These modules
+  re-derive the grade from scratch rather than importing it (firewall).
+* `EchoVariance` (fibre composition) and its `NotProved-*` markers stand.
+  This decision supplies a min-plus graded monad on a *named carrier*; it
+  does not make `EchoVariance`'s map shapes into one.
+
+== Checks and grade
+
+* Agda 2.7.0.1 (`scripts/setup-agda.sh`; stdlib `8326c74`, absolute-zero
+  `8a3162a`): both modules with `-W error`, exit 0; `All` and `Smoke`, exit
+  0, no warning in the new modules; a cold `--ignore-interfaces` check of
+  `EchoLossVariance`, exit 0, with all 255 warnings (`UnsupportedIndexedMatch`)
+  in the pinned stdlib and none in the first-party cone. The cold check
+  *with* `-W error` exits 42 on those stdlib warnings (first at
+  `Data/Nat/Base.agda:72`, `s≤s⁻¹`): `-W error` holds for the first-party
+  modules (warm, stdlib interfaces prebuilt), not for the stdlib cone. Local
+  runs on an uncommitted tree are not receipts.
+* Rocq (Coq 8.18.0) and Lean 4.30.0 re-proofs of eleven headlines, no
+  axioms: link:../../../proofs/RECHECK-EchoLossVariance.adoc[`proofs/RECHECK-EchoLossVariance.adoc`].
+  `RECONCILED`: the owner accepted the statement comparison on 2026-12-15.
+* CI receipts on `e8bee36` (run 49498685095): `cold-check`, `Rocq recheck
+  leg` and `Lean recheck leg` all succeeded.
+* Grade (per theorem, PROOF-STATUS ET-22..ET-25): `PWG-2ii` for the eleven
+  rechecked headlines; `PWG-3` for the other pinned names. `PWG-1` needs the
+  receipts on a `main` commit with a pinned checker image.
+
+== Scope outside this repo
+
+The typed-wasm `Echo.idr` mirror of V1–V4 is typed-wasm's work, citing the
+commit that lands these modules.

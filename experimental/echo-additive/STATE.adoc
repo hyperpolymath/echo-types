@@ -17,6 +17,10 @@ The baseline `GradedComonadStructure` packages selected functor and comonad equa
 
 The dependent pushforward/reindexing extension `EchoDependentPushforward` uses pointwise hom-setoid equality, specifies its action laws and hom correspondence, and supplies unit/counit triangles. It is separate from a tropical grading programme. Its local Agda 2.7.0.1 check passes; the composition natural isomorphism is not a complete base-indexed coherence package. The successful baseline remote workflow is separate evidence.
 
+== Main-tree successor (2026-12-15)
+
+The settled, non-experimental variance answer over Loss is in `proofs/agda/EchoLoss.agda` and `proofs/agda/EchoLossVariance.agda` (decision link:../../docs/echo-types/decisions/loss-variance.adoc[D-2026-12-15]). Those modules re-derive the grade and use their own carrier; they import nothing from this tree. This directory stays as the historical record.
+
 == Evidence and research boundary
 
 The experimental aggregate is invoked directly by the current Agda workflow and remains separate from the shipped `All.agda` closure. See link:../../docs/foundation.adoc[the root/profile inventory] and link:../../docs/audit/2026-11-06-evidence.adoc[the evidence ledger]. Exact current compiler outcomes, dependency commits, and source coverage are required for a checked claim.
