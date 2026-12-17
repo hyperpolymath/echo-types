@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Glossary — the echo family in plain words
+:toc: preamble
+:toclevels: 2
+
+This page is the wiki glossary for the echo family. The canonical,
+classified glossary is link:../GLOSSARY.adoc[GLOSSARY.adoc] in the
+repository root; this page is the readable surface for users,
+maintainers, developers and theorists. The family tree and ladder
+are in link:../docs/echo-family.adoc[docs/echo-family.adoc].
+
+Each entry: plain definition, formula where apt, an example, and
+what it is *not*.
+
+== Echo
+
+The witnesses that a map collapses onto an observed value, kept
+rather than forgotten: `Echo f y := Σ (x : A), (f x ≡ y)`.
+Example: a summary statistic's echo is every dataset that produces
+it, each with its proof. Not a new construction — the standard
+dependent fibre, emphasised as a witness of loss.
+
+== Fibre
+
+Everything lying over one observed point `y`: the possible origins
+still compatible with the observation. Example: over "hand up,
+attending" lie present, absent and changed payloads. Not a thread,
+not network fibre; the semantic fibre is structured possible
+origins.
+
+== Projection
+
+The map that forgets: `f : A → B`. Example: state ↦ (hand,
+attention), payload dropped. Not innocent bookkeeping — choosing a
+projection chooses what can later be warranted.
+
+== Section
+
+A choice of fibre point over every observed point; equivalently a
+decoder back everywhere (`f (s y) ≡ y`). Example: a canonical
+representative chosen for every equivalence class. Not a recovery
+of the original: a section may pick a different payload than the
+one that was there.
+
+== Sectioned echo
+
+The happy species: a way back exists everywhere. Example: an
+injective encoding, decoded exactly. Not the default — assuming
+sectioned is the silent error echo exists to catch.
+
+== Unsectioned echo (Kenneth type)
+
+Formal name: *unsectioned echo type*, agreed 17/12/2026. Household
+name: *Kenneth type*, after the hand raised for a result whose
+payload had drifted by the time attention arrived. The fibre holds
+payloads the observation cannot tell apart, so no decoder recovers
+the forgotten quantity from the projection alone. Example: hand ×
+attention does not determine payload — proved, with a negative
+control that must fail. Not "no categorical section": sections may
+exist and still pick wrong; unsectioned means no recovery, no left
+inverse on the collapsed points.
+
+== Receipt-pinned
+
+The remedy, not the type. A fibre point pinned at raise time — the
+receipt — so the payload travels with the observation. Example:
+hand up *with* the result attached, not hand up alone. Not what
+echo is for; receipts are one use of the fibre discipline.
+
+== Warrant domain
+
+The base points where decoding is warranted: a pinned fibre point
+whose forgotten value the whole fibre agrees with. Example: an
+absence claim is warranted only where controls and detection limits
+make the fibre agree. Not a feeling of confidence; a domain with a
+partial section defined exactly on it, honest refusal outside.
+
+== Drift
+
+Movement inside the fibre over the same observed point: same hand,
+same attention, different payload. Example: the result changed
+between raising and acknowledgement. Not transport — no path in
+the base turns one drifted receipt into another.
+
+== Transport
+
+Carrying a receipt along a path in the base; point and payload are
+preserved, only the equality component rewrites. Example: a pinned
+claim moved between standpoints with its receipt intact. Not
+re-derivation, and not a licence to change the payload en route.
+
+== Standpoint
+
+Where a claim is made from: the base point, with its fibre of
+possible origins and its warrant domain. Example: "not detected,
+from here, like this" is a standpoint-honest claim. Not a viewpoint
+in the loose sense; it determines what the fibre contains.
+
+== Avec fibre / sans fibre
+
+*Avec fibre*: the artefact carries enough fibre to support the
+inferences being made. *Sans fibre*: only a valid target-side
+value, no possible-origin structure retained. Example: a registry
+entry with digest and build inputs is avec fibre; a bare tag is
+sans fibre. Not a quality grade — a statement about what evidence
+travels with the artefact.

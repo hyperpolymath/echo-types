@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= The Echo Family — one repo, divided inside
+:toc: preamble
+:toc-title: Contents
+:icons: font
+:doctype: article
+
+Echo is a *family* of types, not a single construction, and it lives in
+one repository divided inside as required — not one repo per species.
+The species are differentiated by a single structural question:
+
+[quote]
+____
+What kind of way back, if any, does the projection admit?
+____
+
+== The family tree
+
+[cols="1,3,2", options="header"]
+|===
+| Species | What it is | Status
+
+| *Echo* (general)
+| The fibre itself: `Echo f y := Σ (x : A), (f x ≡ y)`. What the
+  projection forgot, kept as a proof-relevant witness.
+| Standard dependent fibre; see `Echo.agda`, README.
+
+| *Sectioned echo*
+| A way back exists everywhere: a choice of fibre point over every
+  `y`. Decoder everywhere; the happy case people silently assume.
+| Rung 1 identity proved in `Echo.Unsectioned`
+  (`section→choice`, `choice→section`).
+
+| *Unsectioned echo*
+| Formal name agreed 17/12/2026. Household name: *Kenneth type*.
+  The fibre contains payloads the observation cannot tell apart, so
+  no decoder recovers the forgotten quantity from the projection
+  alone. See the naming note below on "section".
+| No-decoder theorem proved in `Echo.Unsectioned`
+  (`no-decoder`, `no-recovery`, `kenneth-no-decoder`);
+  negative control `verification/echo-family/UnsectionedMutant.agda`
+  must fail, and does.
+
+| *Warrant-domain echo*
+  (partially sectioned)
+| A way back exists exactly on the warranted base points: a pinned
+  fibre point whose forgotten value the whole fibre agrees with.
+  Outside the warrant domain, honest refusal instead of a guess.
+| Proved in `Echo.Unsectioned` (`Warrant`, `warrant-sound`,
+  `partial-section`); see also `EchoPartialSection.agda`.
+
+| *Receipt-pinned echo*
+| Not a separate species: a *state* of an unsectioned echo. A fibre
+  point was pinned at raise time (the receipt), so transport
+  preserves the payload. "Receipt-pinned" names the remedy, not the
+  type — echo is not *for* receipts; receipts are one use of it.
+| Proved in `Echo.Unsectioned` (`Receipt`,
+  `transport-preserves-point/value`, `drift-not-transport`).
+|===
+
+== Naming note: "section" and "unsectioned"
+
+"Unsectioned" means *no recovery*: no decoder from the projection
+recovers the forgotten quantity, equivalently no left inverse /
+retraction on the collapsed points. It does *not* mean no
+categorical section (`f ∘ s = id`) exists — a collapse to unit has
+such sections, and rung 1 shows a section is exactly a choice of
+fibre point everywhere, which may pick the wrong payload. This
+matches the foundation scope correction of 2026-11-06: historical
+"no-section" negatives mean no left inverse. The household name
+*Kenneth type* (after the hand-up whose payload drifted before
+attention arrived) is kept in prose and cross-references; the formal
+name is *unsectioned echo type*, so the concept is findable by people
+who have never met the dog.
+
+== The ladder (proved vs sketch)
+
+Ground:: projection `f : A → B`, forgotten quantity `g : A → C`.
+
+Rung 1, proved:: `Echo f y` defined; total space recovers `A`
+  pointwise (no funext assumed); section = fibre-point choice
+  everywhere.
+
+Rung 2, proved:: two fibre points `g` tells apart ⟹ no decoder from
+  the projection recovers `g`. The Kenneth corollary (no decoder
+  hand × attention → payload) falls out.
+
+Rung 3, proved:: partial section whose domain is the warrant;
+  decoding there is sound. Converse needs an explicit known fibre
+  point — an empty fibre is a standpoint nobody occupies, stated as
+  a hypothesis, not smuggled.
+
+Rung 4, proved:: receipt = pinned fibre point; transport along a
+  base path preserves point and payload; drift is movement *inside*
+  the fibre over the same base point, and no transport turns one
+  drifted receipt into another. Honest wrinkle: hand × attention is
+  discrete, so attention arriving is an explicit attend step, not an
+  identity path.
+
+Sketch, not claimed:: warrant-as-truncation (fibre a proposition ⟹
+  warrant for every `g`; small, formalisable now, recommended next
+  rung); HoTT equivalence `A ≃ Σ y, Echo f y` with funext/univalence
+  explicit, never assumed silently; homotopy fibre (path-space
+  equality instead of inductive `≡`), which changes rung 2's meaning
+  to decoder-up-to-path and needs care.
+
+Receipts: `Echo.Unsectioned` typechecks under
+`--safe --without-K --cubical-compatible` and full `--cubical`
+(Agda 2.9.0, 17/12/2026, exit 0, warning-free, no postulates, no
+library imports); the mutant negative control fails as required
+(exit 42). Theorem vs theory: the proved statements are about the
+definitions; whether a real protocol, lab pipeline or hand-raising
+satisfies them is empirical fit, earned with recorded evidence
+elsewhere.
+
+== Where this is going
+
+. *Warrant-as-truncation* — the next rung, small and formalisable.
+. *Family completeness* — each species with its own receipts and
+  negative controls, modules inside this repo sharing the
+  load-bearing joints (total space, section = choice, no-decoder)
+  rather than duplicating them across repos where definitions drift.
+. *HoTT lane* — equivalence and homotopy fibre with funext/univalence
+  as explicit hypotheses, keeping book HoTT and Cubical Agda lanes
+  separate.
+. *Bridges* — Martens (knowledge ≠ warrant) and Grothendieck
+  (warrant must glue) remain design bridges, not claimed results.
+
+== Audiences
+
+Users:: start with the family tree above and the wiki glossary;
+  the question to ask of any artefact is which species you are
+  holding, avec or sans fibre.
+Maintainers:: species live as modules in this repo
+  (`proofs/agda/Echo/…` for the family core); negative controls live
+  under `verification/` and are never wired into `All.agda`.
+Developers:: `Echo.Unsectioned` is self-contained (no imports, no
+  postulates) so the ladder can be checked in isolation; integrate
+  through the foundation contract, not the research sprawl.
+Theorists:: the identity claim and its falsifiability criteria in
+  the README govern what may be claimed; this page grades proved vs
+  sketch and claims nothing above its rung.
