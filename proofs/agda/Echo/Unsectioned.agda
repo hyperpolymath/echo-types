@@ -86,15 +86,11 @@ total-roundtrip₁ : ∀ {A B} (f : A → B) (x : A) →
                    fromTotal f (toTotal f x) ≡ x
 total-roundtrip₁ f x = refl
 
--- The other composite: (y , x , p) maps to (f x , x , refl);
--- equal as a pair once p is used.  Stated as: same x, and the
--- base points agree via p.  (Full Σ-equality would need the
--- equality of the receipt components; with --without-K and no
--- funext we do not smuggle it.)
+-- Eliminate the receipt while its endpoint is free. At refl, the
+-- whole dependent pair (base, point, and receipt) is unchanged.
 total-roundtrip₂ : ∀ {A B} (f : A → B) (t : Σ B (Echo f)) →
-                   (fromTotal f (toTotal f (fromTotal f t)) ≡ fromTotal f t)
-                   × (fst (toTotal f (fromTotal f t)) ≡ fst t)
-total-roundtrip₂ f (y , (x , p)) = refl , p
+                   toTotal f (fromTotal f t) ≡ t
+total-roundtrip₂ f (_ , (x , refl)) = refl
 
 -- A section of f is exactly a choice of fibre point over each y:
 -- "always-correct decoder back" = "pinned receipt everywhere".
