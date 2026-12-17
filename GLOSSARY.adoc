@@ -50,6 +50,100 @@ Warrant::
   *Classification:* **project-specific**.
   *Usage note:* The public surface talks about echoes and fibres rather than making warrant the headline term.
 
+== Family of echo types
+
+Added 17/12/2026. Echo is a family in one repo, divided inside;
+species differ by what way back the projection admits. Plain-words
+surface: link:wiki/Glossary.adoc[wiki/Glossary.adoc]; family tree
+and ladder: link:docs/echo-family.adoc[docs/echo-family.adoc].
+
+[[projection]]
+Projection::
+  The forgetting map `f : A → B` whose fibres are the echoes.
+  Choosing a projection chooses what can later be warranted.
+  *Classification:* **standard**.
+  *Not:* innocent bookkeeping.
+
+[[section]]
+Section::
+  A choice of fibre point over every `y`, equivalently
+  `s : B → A` with `f (s y) ≡ y` (`Echo.Unsectioned:Section`,
+  `section→choice`, `choice→section`).
+  *Classification:* **standard**.
+  *Not:* recovery of the original point; a section may pick a
+  different payload than the one that was there.
+
+[[sectioned-echo]]
+Sectioned echo::
+  The species where a way back exists everywhere: decoder at every
+  base point. The happy case people silently assume.
+  *Classification:* **project-specific** (family vocabulary on a
+  standard fact).
+
+[[unsectioned-echo]]
+Unsectioned echo type::
+  Formal name agreed 17/12/2026; household name *Kenneth type*.
+  The fibre contains payloads the observation cannot tell apart, so
+  no decoder recovers the forgotten quantity from the projection
+  alone (`Echo.Unsectioned:no-decoder`). "Unsectioned" means no
+  recovery / no left inverse on the collapsed points, matching the
+  2026-11-06 scope correction; it does not mean no categorical
+  section exists.
+  *Classification:* **project-specific** name; theorem is a standard
+  consequence of non-injectivity, stated generally.
+  *See also:* <<no-section>>, <<receipt-pinned>>, <<drift>>
+
+[[kenneth-type]]
+Kenneth type::
+  Household name for <<unsectioned-echo>>, after the hand raised for
+  a result whose payload had drifted before attention arrived.
+  Kept in prose; use the formal name where findability matters.
+  *Classification:* **project-specific**.
+
+[[receipt-pinned]]
+Receipt-pinned::
+  The remedy, not the type: a fibre point pinned at raise time (the
+  receipt, `Echo.Unsectioned:Receipt`) so transport preserves the
+  payload. Echo is not *for* receipts; receipts are one use of it.
+  *Classification:* **project-specific**.
+  *Antonym state:* unpinned — observation sans receipt, no warrant
+  travels.
+
+[[warrant-domain]]
+Warrant domain::
+  The base points where decoding is warranted: a pinned fibre point
+  whose forgotten value the whole fibre agrees with
+  (`Echo.Unsectioned:Warrant`, `warrant-sound`,
+  `partial-section`). Outside the domain, honest refusal.
+  *Classification:* **project-specific**.
+  *Not:* a confidence feeling; a domain with a partial section
+  defined exactly on it.
+  *See also:* <<warrant>>
+
+[[drift]]
+Drift::
+  Movement inside the fibre over the same base point: same
+  observation, different payload. No base path turns one drifted
+  receipt into another (`Echo.Unsectioned:drift-not-transport`).
+  *Classification:* **project-specific**.
+  *Not:* <<transport>>.
+
+[[transport]]
+Transport::
+  Carrying a receipt along a base path; point and payload preserved,
+  only the equality component rewrites
+  (`Echo.Unsectioned:transport-preserves-point/value`).
+  *Classification:* **standard** mechanism, project vocabulary.
+  *Not:* re-derivation, and not a licence to change payload en route.
+
+[[standpoint]]
+Standpoint::
+  Where a claim is made from: the base point, its fibre of possible
+  origins, and its warrant domain. "Not detected, from here, like
+  this" is standpoint-honest.
+  *Classification:* **project-specific** in this usage.
+
+
 == Structural objects
 
 [[fiber-total]]

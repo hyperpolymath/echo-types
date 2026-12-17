@@ -42,6 +42,50 @@ Whether emphasis-plus-taxonomy-plus-separation constitutes a distinct concept wi
 .Executable companion
 hyperpolymath/EchoTypes.jl (v0.2.0, 2026-05-27) runs finite-domain shadows of the Tier-1 + Tier-2 spine on concrete data. It is honestly scoped under R-2026-05-18 — it does NOT replay the retracted surface, nor the funext-qualified F5 clauses (Julia has no funext). The Agda here remains the source of truth.
 
+== The echo family, and where this is going
+
+Echo is a family of types in one repository, divided inside as
+required — not one repo per species. The species differ by what kind
+of way back, if any, the projection admits:
+
+[cols="1,3", options="header"]
+|===
+| Species | Way back
+
+| Echo (general)
+| The fibre itself: what the projection forgot, kept.
+
+| Sectioned echo
+| A decoder everywhere; the happy case people silently assume.
+
+| Unsectioned echo
+| No decoder recovers the forgotten quantity from the projection
+  alone. Formal name agreed 17/12/2026; household name *Kenneth
+  type*. "Unsectioned" means no recovery / no left inverse, not no
+  categorical section.
+
+| Warrant-domain echo
+| A way back exactly on the warranted base points; honest refusal
+  outside.
+
+| Receipt-pinned echo
+| A state, not a species: a fibre point pinned at raise time, so
+  warrant travels. "Receipt-pinned" names the remedy, not the type.
+|===
+
+The ladder for the unsectioned species is proved rung by rung in
+`proofs/agda/Echo/Unsectioned.agda` (fibre and total space;
+no-decoder theorem; warrant-domain partial section; receipt
+transport and drift), with a negative control that must fail under
+`verification/echo-family/`. Above the proved rungs, honestly
+labelled sketch: warrant-as-truncation (next), HoTT equivalence with
+funext/univalence explicit, and the homotopy fibre. Direction of
+travel, family tree, audiences and receipts:
+link:docs/echo-family.adoc[docs/echo-family.adoc]; plain-words
+glossary: link:wiki/Glossary.adoc[wiki/Glossary.adoc], canonical
+classified glossary: link:GLOSSARY.adoc[GLOSSARY.adoc].
+
+
 == The factorization
 
 Every map `f : A → B` factors through its total fiber space:
