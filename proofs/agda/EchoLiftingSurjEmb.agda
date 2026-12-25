@@ -6,8 +6,9 @@
 -- EchoLiftingSurjEmb: (mere surjections, embeddings) lift.
 --
 -- Truncation is the `TruncInterface` argument of
--- `EchoImageFactorizationProp`; nothing is postulated and no funext
--- is used.  All four types live in one universe, as that interface
+-- `EchoImageFactorizationProp`; nothing is postulated and funext
+-- appears only as an explicit argument where stated.  All four types
+-- live in one universe, as that interface
 -- requires.
 --
 -- Proved:
@@ -19,8 +20,12 @@
 --   * `image-left-*`, `image-right-*`: both, for the left and
 --     right legs of the (-1)-truncated image factorisation.
 --
--- NOT proved: contractibility of the whole `Filler` type (that would
--- need funext and uniqueness of the triangle data too).
+--   * `surj-emb-orthogonal`, `image-left-orthogonal`,
+--     `image-right-orthogonal`: the whole `Filler` type is
+--     contractible, GIVEN funext as an explicit argument.
+--
+-- NOT proved: that the two classes determine each other (the closure
+-- half of a factorisation system).
 ------------------------------------------------------------------------
 
 module EchoLiftingSurjEmb where
@@ -176,3 +181,24 @@ module SurjEmbContr {ℓ : Level} (T : TruncInterface ℓ) (ext : Funext ℓ ℓ
   -- (merely inhabited fibres) ⊥ (propositional fibres).
   surj-emb-orthogonal : isContr (Filler s)
   surj-emb-orthogonal = c0 , λ t → cong from (all-eq (to t))
+
+------------------------------------------------------------------------
+-- The truncated image factorisation is orthogonal in this sense.
+
+module _ {ℓ : Level} (T : TruncInterface ℓ) (ext : Funext ℓ ℓ)
+         {A B : Set ℓ} (f : A → B) where
+  open TruncInterface T
+  open ImageProp T f
+
+  image-left-orthogonal :
+    {X Y : Set ℓ} {r : X → Y} → PropFibres r
+    → (s : Square prop-factor-left r) → isContr (Filler s)
+  image-left-orthogonal emb s =
+    SurjEmbContr.surj-emb-orthogonal T ext
+      prop-factor-left-mere-surjective emb s
+
+  image-right-orthogonal :
+    {C D : Set ℓ} {l : C → D} → (∀ w → Trunc (Echo l w))
+    → (s : Square l prop-factor-right) → isContr (Filler s)
+  image-right-orthogonal surj s =
+    SurjEmbContr.surj-emb-orthogonal T ext surj (right-prop-fibres T f) s

@@ -466,7 +466,10 @@ the trivial (equivalences, all maps) one.
 filler exists (with coherence) and that the diagonal of any filler is
 pointwise unique, for merely surjective left maps against maps with
 propositional fibres, and for both legs of the truncated image
-factorisation. Contractibility of the whole filler type is not proved.
+factorisation. Given function extensionality as an explicit argument, the
+whole filler type is contractible (`surj-emb-orthogonal`,
+`image-left-orthogonal`, `image-right-orthogonal`). Not proved: that the two
+classes determine each other.
 
 | `EchoVariance`, `EchoGradedComonadF1` (Smoke comments)
 | The maps do not supply a graded monad, the fibre round trips are not an
