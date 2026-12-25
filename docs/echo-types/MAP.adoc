@@ -728,6 +728,11 @@ The honesty layer. *Read before citing any claim above as final.*
   within a fibre; supplied finite source families yield alphabet bounds.
 * `[REAL]` `EchoResidueProtocol`: at-most-one reversal along an explicitly
   authoritative sequential trajectory; runtime linearity remains open.
+* `[REAL]` `EchoResidueTypestate`: a typing discipline for named residue
+  cells. A well-typed usage program never replays a spent or unarmed cell and
+  never recovers an input that fails its claim; a cell live on both branches
+  of a join carries a choice. A loop is typed by an invariant that the entry
+  and the end of the body both weaken to. No functions or runtime refinement.
 * `[REAL]` `Echo.Measure.Composition`: lawful monoid measurement,
   nonrecoverability from length and a constant-one no-homomorphism control.
 
