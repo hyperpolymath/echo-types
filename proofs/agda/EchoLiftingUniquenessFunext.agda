@@ -21,9 +21,20 @@
 --                                 base is contractible;
 --   * `filler-hae-contractible` : for l a half-adjoint equivalence and
 --                                 r ANY map, `Filler s` is contractible.
--- Not covered: l given only as a bi-invertible or quasi-invertible map
--- (no conversion to IsHAE is done here); no universe-polymorphic
--- packaging as an orthogonal factorisation system.
+--   * `hae-orthogonal`          : the same, as `Orthogonal l r`;
+--   * `qinv→hae` (no funext)    : a map with a two-sided inverse is a
+--                                 half-adjoint equivalence;
+--   * `qinv-orthogonal`         : so any map with a two-sided inverse
+--                                 is orthogonal to every map;
+--   * `echo-left-orthogonal`    : the instance at `encode f`.
+--
+-- Plainly: this is the (equivalences, all maps) orthogonal system,
+-- which exists for any types.  It says nothing special about echoes;
+-- `echo-left-orthogonal` only notes that `encode f` is an equivalence.
+--
+-- StrongFunext is ASSUMED.  It is not derived here from the weaker
+-- pointwise `Funext` of the parent module (that derivation is
+-- standard but not done in this file).
 ------------------------------------------------------------------------
 
 module EchoLiftingUniquenessFunext where
@@ -32,6 +43,7 @@ open import Level                using (Level; _⊔_; Setω)
 open import Data.Product.Base    using (Σ; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality
                                  using (_≡_; refl; cong; trans; sym)
+open import EchoTotalCompletion  using (encode)
 open import EchoLiftingUniqueness
 
 -- Strong function extensionality, contractible-homotopies form.
@@ -184,3 +196,69 @@ module _ (fe : StrongFunext) where
     filler-hae-contractible =
       retract-contr split join (λ _ → refl)
                     (Σ-contr (diagonal-contr e s) lower-contr)
+
+  ----------------------------------------------------------------------
+  -- The statement in the parent module's vocabulary: (half-adjoint
+  -- equivalences, all maps) is orthogonal, from StrongFunext alone.
+
+  hae-orthogonal : ∀ {a b x y} {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
+                   {l : A → B} → IsHAE l → (r : X → Y) → Orthogonal l r
+  hae-orthogonal e r s = filler-hae-contractible e s
+
+  -- Applied to the echo factorisation's left map.  This is an instance
+  -- of the general fact above and uses nothing particular to echoes.
+  echo-left-orthogonal : ∀ {a x y} {A B : Set a} (f : A → B)
+                         {X : Set x} {Y : Set y} (r : X → Y)
+                       → Orthogonal (encode f) r
+  echo-left-orthogonal f r = hae-orthogonal (encode-hae f) r
+
+------------------------------------------------------------------------
+-- Any map with a two-sided inverse is a half-adjoint equivalence
+-- (the standard adjustment of ε).  No funext.
+
+module _ {a b} {A : Set a} {B : Set b} (l : A → B) (inv : B → A)
+         (η : ∀ z → inv (l z) ≡ z) (ε : ∀ w → l (inv w) ≡ w) where
+
+  private
+    unitr : ∀ {ℓ} {T : Set ℓ} {u v : T} (p : u ≡ v) → trans p refl ≡ p
+    unitr refl = refl
+
+    rcancel : ∀ {ℓ} {T : Set ℓ} {u v w : T} (p q : u ≡ v) (r : v ≡ w)
+            → trans p r ≡ trans q r → p ≡ q
+    rcancel p q refl h = trans (sym (unitr p)) (trans h (unitr q))
+
+    natId : ∀ {ℓ} {T : Set ℓ} (f : T → T) (H : ∀ t → f t ≡ t) {u v : T} (p : u ≡ v)
+          → trans (cong f p) (H v) ≡ trans (H u) p
+    natId f H {u} refl = sym (unitr (H u))
+
+    natH : ∀ {ℓ} {T : Set ℓ} (f : T → T) (H : ∀ t → f t ≡ t) (t : T)
+         → H (f t) ≡ cong f (H t)
+    natH f H t = sym (rcancel (cong f (H t)) (H (f t)) (H t) (natId f H (H t)))
+
+    cc : ∀ {u v : A} (p : u ≡ v)
+       → cong l (cong (λ z → inv (l z)) p) ≡ cong (λ w → l (inv w)) (cong l p)
+    cc refl = refl
+
+    lc : ∀ {ℓ} {T : Set ℓ} {u v w : T} (E : u ≡ v) (q : v ≡ w) (X : u ≡ w)
+       → X ≡ trans E q → q ≡ trans (sym E) X
+    lc refl q X h = sym h
+
+    ε′ : ∀ w → l (inv w) ≡ w
+    ε′ w = trans (sym (ε (l (inv w)))) (trans (cong l (η (inv w))) (ε w))
+
+    τ′ : ∀ z → cong l (η z) ≡ ε′ (l z)
+    τ′ z = lc (ε (l (inv (l z)))) (cong l (η z))
+              (trans (cong l (η (inv (l z)))) (ε (l z)))
+              (trans (cong (λ m → trans m (ε (l z)))
+                           (trans (cong (cong l) (natH (λ z → inv (l z)) η z)) (cc (η z))))
+                     (natId (λ w → l (inv w)) ε (cong l (η z))))
+
+  qinv→hae : IsHAE l
+  qinv→hae = record { inv = inv ; η = η ; ε = ε′ ; τ = τ′ }
+
+-- So: every map with a two-sided inverse is orthogonal to every map.
+qinv-orthogonal : StrongFunext
+  → ∀ {a b x y} {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
+    (l : A → B) (inv : B → A) → (∀ z → inv (l z) ≡ z) → (∀ w → l (inv w) ≡ w)
+  → (r : X → Y) → Orthogonal l r
+qinv-orthogonal fe l inv η ε r = hae-orthogonal fe (qinv→hae l inv η ε) r
