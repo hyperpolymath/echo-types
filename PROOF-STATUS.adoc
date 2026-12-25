@@ -427,11 +427,19 @@ costs exactly T.
 
 | `EchoDeniability.partial-deniable-restricted`
 | Restates its hypothesis (`IsConstantOpener d` is the goal). No exactness or
-minimality of the constant-opener class is proved.
+minimality of the constant-opener class is proved; `IsConstantOpener d` unfolds
+to the deniability condition, so such a statement would be an unfolding.
+*Added 2026-12-25* in `EchoDeniabilityExact` (two-point model only): a producer
+is deniable exactly when it sends both histories to one residue
+(`deniable⇔collapses`); an opener is constant exactly when every producer is
+deniable against it (`constant⇔universal`).
 
 | `Echo.Separation.NotResourceInstance.measure-not-injective`
 | Conditional: a measure that already agrees on two distinct echoes
-identifies them. It does not show every measure is lossy.
+identifies them. It does not show every measure is lossy. *Added
+2026-12-25* in `Echo.Separation.MeasureLossyRefuted`: "every measure is lossy"
+is refuted (`not-every-measure-lossy`, by the identity measure); every measure
+into a target with at most one element is lossy (`prop-measure-lossy`).
 
 | `EchoAbstractionBarrier`
 | Shows affine consumers are blind and `proj₁` is not. There is no enforced
@@ -491,6 +499,15 @@ adjunction, and F1 is a lossless writer that does not mention Echo.
 | `EchoImageFactorizationProp`
 | Conditional on a `TruncInterface` that the `--safe` build does not supply;
 the (epi, mono) gate stays `open`.
+
+| `EchoObservationalEquivalence` companion remark ("coarsest equality refined
+by all weakening maps")
+| *Open.* `EchoObservationalEquivalenceUniversal` (2026-12-25, linear/affine
+only) refutes one chosen formalisation (`coarsest-reading-refuted`); its
+witness is the all-true family, which the hypotheses do not constrain, so this
+shows only that formalisation is too weak. `≡m-coarsest-at-affine` is immediate
+from `_≡m_ {affine} = ⊤`; `≡m-finest-at-linear` is the least-reflexive-relation
+fact. The intended universal property is neither proved nor refuted.
 |===
 
 Under PROOF-POLICY §8 the theorems in this section are `ungraded` unless a
