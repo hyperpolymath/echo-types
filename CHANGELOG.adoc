@@ -7,6 +7,21 @@ Changelog].
 
 === [Unreleased]
 
+==== Added (2026-12-25)
+
+* `+EchoResidueTypestate+`: a typing discipline for named residue cells, the
+usage discipline that `+EchoResidueCell+` and `+EchoResidueProtocol+` leave open.
+Each cell has a static state: `+dead+`, or `+live P+` for a predicate `+P+` on
+visible outputs. At a join a cell stays live only if it is live on both
+branches, and then carries the union of the two predicates (a choice).
+`+Discipline.sound+`: a well-typed usage program never replays a spent or
+unarmed cell and never recovers an input that fails its claim.
+`+Discipline.progress+`: it has a run that completes. `+choice-take+`, and four
+matched negatives (double replay; replay after a one-sided arm), with a
+Bool-pair instance. Proved for a command language with no loops, functions or
+cell-valued expressions; not a refinement of any runtime. Wired into
+`+All.agda+`, pinned in `+Smoke.agda+`.
+
 ==== Added (2026-12-07)
 
 * `+EchoPartialSection.NoJoin.disagree-no-upper-bound+`: the general form of the

@@ -298,6 +298,13 @@ kernel** — the boundary is real and lives outside this core.
 | Native CNO logical equivalences retain the existing model assumptions.
   The residue protocol imports the pure holding/spent cell API and proves
   at-most-one reversal on an explicitly authoritative sequential trajectory.
+
+| *Derived — typing discipline for residue cells*
+| `EchoResidueTypestate`
+| Imports Echo and the holding/spent cell API. A typestate over named cells
+  in a command language with no cell-valued expressions: soundness, progress,
+  a choice meet at joins and matched negatives. No new kernel axiom. No loops,
+  no functions and no refinement of a runtime.
   It does not enforce runtime linearity or alias prevention.
 
 | *Derived — lawful compositional measurement*
