@@ -32,9 +32,9 @@
 -- which exists for any types.  It says nothing special about echoes;
 -- `echo-left-orthogonal` only notes that `encode f` is an equivalence.
 --
--- StrongFunext is ASSUMED.  It is not derived here from the weaker
--- pointwise `Funext` of the parent module (that derivation is
--- standard but not done in this file).
+-- StrongFunext is a hypothesis of the theorems above.  It follows from
+-- the parent module's pointwise `Funext` taken at all levels
+-- (`funext→strong`, last in this file), which is itself a hypothesis.
 ------------------------------------------------------------------------
 
 module EchoLiftingUniquenessFunext where
@@ -262,3 +262,22 @@ qinv-orthogonal : StrongFunext
     (l : A → B) (inv : B → A) → (∀ z → inv (l z) ≡ z) → (∀ w → l (inv w) ≡ w)
   → (r : X → Y) → Orthogonal l r
 qinv-orthogonal fe l inv η ε r = hae-orthogonal fe (qinv→hae l inv η ε) r
+
+------------------------------------------------------------------------
+-- StrongFunext follows from the parent module's pointwise `Funext`
+-- (taken at all levels): Σ g (f ~ g) is a retract of a product of
+-- singletons.
+
+funext→strong : (∀ {a b} → Funext a b) → StrongFunext
+funext→strong ext {A = A} {B} f =
+  retract-contr sec ret (λ _ → refl)
+    ((λ z → f z , refl) , λ φ → ext (λ z → sing (φ z)))
+  where
+  Pts : Set _
+  Pts = ∀ z → Σ (B z) λ y → f z ≡ y
+  sec : (Σ ((z : A) → B z) λ g → ∀ z → f z ≡ g z) → Pts
+  sec (g , H) z = g z , H z
+  ret : Pts → Σ ((z : A) → B z) λ g → ∀ z → f z ≡ g z
+  ret φ = (λ z → proj₁ (φ z)) , (λ z → proj₂ (φ z))
+  sing : ∀ {z} (p : Σ (B z) λ y → f z ≡ y) → (f z , refl) ≡ p
+  sing (_ , refl) = refl
