@@ -159,7 +159,7 @@ The matched-negatives concern the stated encodings and observations. They establ
 
 [CAUTION]
 ====
-**WFS, not yet OFS.** Diagonal lifts exist (F5-2) and factorisation is unique up to iso (F5-3), giving a *weak* factorization system. Unique diagonal fills — the requirement for orthogonality — are not yet proved. The module name `EchoOrthogonalFactorizationSystem` reflects the target, not the current achievement. Renaming to `EchoWeakFactorizationSystem` is pending.
+**Orthogonality is conditional.** Diagonal lifts exist (F5-2) and factorisation is unique up to iso (F5-3). Unique diagonal fills are proved only with function extensionality as an explicit argument: for the (equivalence, projection) factorisation in `EchoLiftingUniquenessFunext`, and for the image factorisation in `EchoImageOrthogonalSystem`, which also needs a truncation interface that the `--safe` build does not supply. See `PROOF-STATUS.adoc`. The module name `EchoOrthogonalFactorizationSystem` reflects the target, not the current achievement. Renaming to `EchoWeakFactorizationSystem` is pending.
 ====
 
 [CAUTION]
