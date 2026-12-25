@@ -225,3 +225,44 @@ module _ {ℓ : Level} (T : TruncInterface ℓ) {A B : Set ℓ} (l : A → B) wh
                 ; commutes = λ _ → refl }
     t : Filler sq
     t = lift (right-prop-fibres T l) sq
+
+------------------------------------------------------------------------
+-- Converse, right class: a map against which every map with merely
+-- inhabited fibres lifts has propositional fibres.  Only existence of
+-- fillers is used; no funext.
+
+module _ {ℓ : Level} (T : TruncInterface ℓ) {X Y : Set ℓ} (r : X → Y) where
+  open TruncInterface T
+  open ImageProp T r
+
+  mere-surjections-lift⇒prop-fibres :
+    ({C D : Set ℓ} {l : C → D} → (∀ w → Trunc (Echo l w))
+       → (s : Square l r) → Filler s)
+    → PropFibres r
+  mere-surjections-lift⇒prop-fibres lift v (x₁ , k₁) (x₂ , k₂) =
+    trans (sym (back x₁ k₁))
+          (trans (cong G (right-prop-fibres T r v
+                            (prop-factor-left x₁ , k₁)
+                            (prop-factor-left x₂ , k₂)))
+                 (back x₂ k₂))
+    where
+    sq : Square prop-factor-left r
+    sq = record { top = λ x → x ; bottom = prop-factor-right
+                ; commutes = λ _ → refl }
+    t : Filler sq
+    t = lift prop-factor-left-mere-surjective sq
+    d = proj₁ t
+    H = proj₁ (proj₂ t)
+    K = proj₁ (proj₂ (proj₂ t))
+    c = proj₂ (proj₂ (proj₂ t))
+
+    G : Echo prop-factor-right v → Echo r v
+    G (i , k) = d i , trans (K i) k
+
+    lem : ∀ {x′ x} (h : x′ ≡ x) (K′ : r x′ ≡ r x)
+        → trans (cong r h) refl ≡ K′ → (k : r x ≡ v)
+        → _≡_ {A = Echo r v} (x′ , trans K′ k) (x , k)
+    lem refl _ refl _ = refl
+
+    back : ∀ x (k : r x ≡ v) → G (prop-factor-left x , k) ≡ (x , k)
+    back x k = lem (H x) (K (prop-factor-left x)) (c x) k
