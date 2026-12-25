@@ -454,8 +454,11 @@ landed, not a full orthogonal factorisation system in the usual sense.
 | Unique fillers (contractible filler type, with coherence) only for an
 identity left leg against any right map, given funext as an argument. A
 coherent filler exists for any half-adjoint equivalence (`filler-hae`).
-Uniqueness for an arbitrary equivalence on the left is not proved, so the
-echo factorisation is still not shown orthogonal. The system in view is
+Uniqueness for an arbitrary equivalence (`filler-contractible-from-equiv-ind`,
+`echo-left-orthogonal-from-equiv-ind`) is conditional on equivalence induction
+(univalence) and function extensionality, both explicit arguments, and only
+for types in one universe. The unconditional statement is open, so the
+echo factorisation is not shown orthogonal outright. The system in view is
 the trivial (equivalences, all maps) one.
 
 | `EchoVariance`, `EchoGradedComonadF1` (Smoke comments)
