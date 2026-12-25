@@ -450,6 +450,13 @@ about all LL encodings (the identity encoding keeps no-section).
 that one leg is an equivalence. "F5 full pass" means the three slices
 landed, not a full orthogonal factorisation system in the usual sense.
 
+| `EchoLiftingUniqueness` (`filler-id-contractible`)
+| Unique fillers (contractible filler type, with coherence) only for an
+identity left leg against any right map, given funext as an argument.
+The case of an arbitrary equivalence on the left is not proved, so the
+echo factorisation is still not shown orthogonal. The system in view is
+the trivial (equivalences, all maps) one.
+
 | `EchoVariance`, `EchoGradedComonadF1` (Smoke comments)
 | The maps do not supply a graded monad, the fibre round trips are not an
 adjunction, and F1 is a lossless writer that does not mention Echo.
