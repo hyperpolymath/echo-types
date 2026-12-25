@@ -138,3 +138,38 @@ module _ {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
     , (λ z → trans (nat (η z))
                    (cong (λ q → trans (commutes s (inv (l z)))
                                       (cong (bottom s) q)) (τ z)))
+
+------------------------------------------------------------------------
+-- Step 0 towards uniqueness for a general equivalence: dependent
+-- precomposition with a half-adjoint equivalence has a pointwise
+-- two-sided inverse (no funext).  Contractibility of its fibres, and
+-- hence of `Filler` for general l, is NOT derived here.
+
+module _ {A : Set a} {B : Set b} {l : A → B} (e : IsHAE l)
+         {p : Level} (P : B → Set p) where
+  open IsHAE e
+
+  private
+    tr : ∀ {w′ w} → w′ ≡ w → P w′ → P w
+    tr refl t = t
+
+  precomp : (∀ w → P w) → ∀ z → P (l z)
+  precomp k z = k (l z)
+
+  precomp⁻¹ : (∀ z → P (l z)) → ∀ w → P w
+  precomp⁻¹ t w = tr (ε w) (t (inv w))
+
+  precomp⁻¹-precomp : ∀ k w → precomp⁻¹ (precomp k) w ≡ k w
+  precomp⁻¹-precomp k w = go (ε w)
+    where
+    go : ∀ {w′ w} (q : w′ ≡ w) → tr q (k w′) ≡ k w
+    go refl = refl
+
+  precomp-precomp⁻¹ : ∀ t z → precomp (precomp⁻¹ t) z ≡ t z
+  precomp-precomp⁻¹ t z =
+    trans (cong (λ q → tr q (t (inv (l z)))) (sym′ (τ z))) (go (η z))
+    where
+    sym′ : ∀ {ℓ} {T : Set ℓ} {u v : T} → u ≡ v → v ≡ u
+    sym′ refl = refl
+    go : ∀ {z′ z} (q : z′ ≡ z) → tr (cong l q) (t z′) ≡ t z
+    go refl = refl
