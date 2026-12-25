@@ -9,6 +9,7 @@ open import EchoDisplayed
 open import EchoTotalCompletion
 open import EchoOrthogonalFactorizationSystem
 open import EchoLiftingUniqueness
+open import EchoLiftingSurjEmb
 open import EchoImageFactorization
 open import EchoImageFactorizationProp
 open import EchoNoSectionGeneric
