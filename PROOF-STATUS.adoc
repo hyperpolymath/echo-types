@@ -426,8 +426,14 @@ preimages cost at least k·T), and `collapse-erasure-cost` shows `Bool → ⊤`
 costs exactly T.
 
 | `EchoDeniability.partial-deniable-restricted`
-| Restates its hypothesis (`IsConstantOpener d` is the goal). No exactness or
-minimality of the constant-opener class is proved.
+| Restates its hypothesis (`IsConstantOpener d` is the goal). *Extended
+2026-12-25* in `EchoDeniabilityExact` (two-point model only): a producer is
+deniable exactly when it sends both histories to one residue
+(`deniable⇔collapses`); an opener is constant exactly when every producer is
+deniable against it (`constant⇔universal`); any class of openers against which
+the partial producer is deniable lies inside the constant openers
+(`constant-class-largest`). Checked as a single module with Agda 2.9.0 and
+stdlib 2.4; the `All.agda` closure was not re-run.
 
 | `Echo.Separation.NotResourceInstance.measure-not-injective`
 | Conditional: a measure that already agrees on two distinct echoes

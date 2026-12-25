@@ -103,6 +103,7 @@ open import EchoDifferential     -- Perturbation tracking (audience-facing sensi
 -- and the injective/section-exists story (partial case), with the
 -- IsConstantOpener boundary tying deniability to the affine mode.
 open import EchoDeniability
+import EchoDeniabilityExact  -- exactness and largest-class results for the constant-opener class
 open import EchoTransaction      -- Transaction rollback safety (issue #174; Security instance)
 open import EchoSelectiveProjection  -- σ–π commutativity (issue #176; relational-algebra carrier)
 open import EchoHaplotypeCollapsing  -- Haplotype collapsing as Echo fiber (applications/haplotype-collapsing)
