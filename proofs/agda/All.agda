@@ -8,6 +8,7 @@ open import Echo
 open import EchoDisplayed
 open import EchoTotalCompletion
 open import EchoOrthogonalFactorizationSystem
+open import EchoLiftingUniqueness
 open import EchoImageFactorization
 open import EchoImageFactorizationProp
 open import EchoNoSectionGeneric
