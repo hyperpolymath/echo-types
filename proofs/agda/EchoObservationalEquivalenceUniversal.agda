@@ -3,8 +3,9 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- SPDX-FileCopyrightText: 2025-2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 
--- The universal-property remark in `EchoObservationalEquivalence`,
--- settled for the linear/affine instance.
+-- Notes on the universal-property remark in
+-- `EchoObservationalEquivalence`, for the linear/affine instance.
+-- The remark itself stays open: see "Limits" below.
 --
 -- That module says "mode-indexed equality is the coarsest equality
 -- refined by all weakening maps" and marks it not proved.  Read
@@ -20,6 +21,19 @@
 --     reflexive family (it is the finest reflexive relation there);
 --   * `≡m-coarsest-at-affine` : at affine, every family is contained in
 --     `_≡m_` (it is the coarsest relation there).
+--
+-- Limits.
+--
+--   * `coarsest-reading-refuted` refutes ONE chosen formalisation of
+--     the remark (reflexive, weaken-respecting families ordered by
+--     inclusion).  The witness is the all-true family, for which
+--     reflexivity and weaken-respect constrain nothing, so the
+--     refutation only shows that this formalisation is too weak to be
+--     the intended property.  Other readings are not addressed.
+--   * `≡m-coarsest-at-affine` holds because `_≡m_ {affine}` is `⊤` by
+--     definition; it has no content beyond that definition.
+--   * `≡m-finest-at-linear` is the usual fact that propositional
+--     equality is the least reflexive relation.
 --
 -- Scope: the two modes of `EchoLinear` only.  Nothing is claimed about
 -- the abstract `DecorationStructure`.
@@ -58,7 +72,8 @@ WeakenRespecting R =
   (e₁ e₂ : LEcho linear) → _≡m_ {linear} e₁ e₂ → R linear e₁ e₂
 ≡m-finest-at-linear R r e₁ .e₁ refl = r linear e₁
 
--- At affine, `_≡m_` is the coarsest relation.
+-- At affine, `_≡m_` is the coarsest relation.  This is immediate:
+-- `_≡m_ {affine}` is `⊤` by definition.
 ≡m-coarsest-at-affine :
   (R : ModeRel) (e₁ e₂ : LEcho affine) → R affine e₁ e₂ → _≡m_ {affine} e₁ e₂
 ≡m-coarsest-at-affine _ _ _ _ = tt
@@ -73,8 +88,9 @@ Total-reflexive _ _ = tt
 Total-weaken : WeakenRespecting Total
 Total-weaken _ _ _ = tt
 
--- Refutation of the literal "coarsest" reading: not every reflexive,
--- weaken-respecting family is contained in `_≡m_`.
+-- Refutation of one chosen "coarsest" reading: not every reflexive,
+-- weaken-respecting family is contained in `_≡m_`.  The hypotheses do
+-- not constrain the all-true family, so this is weak evidence only.
 coarsest-reading-refuted :
   ¬ ((R : ModeRel) → Reflexive R → WeakenRespecting R →
      (m : Mode) (e₁ e₂ : LEcho m) → R m e₁ e₂ → _≡m_ {m} e₁ e₂)

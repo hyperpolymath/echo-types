@@ -16,7 +16,7 @@ open import EchoLossTaxonomy
 open import EchoResidueTaxonomy
 open import EchoDecorationStructure
 open import EchoObservationalEquivalence
-import EchoObservationalEquivalenceUniversal  -- linear/affine universal-property remark: coarsest reading refuted; per-mode extremality
+import EchoObservationalEquivalenceUniversal  -- linear/affine notes on the universal-property remark (remark stays open)
 open import AntiEcho
 open import EchoKernel
 open import EchoCharacteristic
@@ -104,7 +104,7 @@ open import EchoDifferential     -- Perturbation tracking (audience-facing sensi
 -- and the injective/section-exists story (partial case), with the
 -- IsConstantOpener boundary tying deniability to the affine mode.
 open import EchoDeniability
-import EchoDeniabilityExact  -- exactness and largest-class results for the constant-opener class
+import EchoDeniabilityExact  -- deniable iff collapses; constant opener iff universally deniable (two-point model)
 open import EchoTransaction      -- Transaction rollback safety (issue #174; Security instance)
 open import EchoSelectiveProjection  -- σ–π commutativity (issue #176; relational-algebra carrier)
 open import EchoHaplotypeCollapsing  -- Haplotype collapsing as Echo fiber (applications/haplotype-collapsing)

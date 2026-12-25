@@ -3,11 +3,10 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- SPDX-FileCopyrightText: 2025-2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 --
--- Exactness and minimality of the constant-opener class for the toy
--- two-point model of `EchoDeniability`.
+-- Three small facts about the toy two-point model of `EchoDeniability`.
 --
 -- `EchoDeniability.partial-deniable-restricted` only restates its
--- hypothesis.  This module proves what that row left unproved:
+-- hypothesis.  This module adds:
 --
 --   * `separated`             : two residues that no opener tells apart
 --                               are equal;
@@ -15,13 +14,11 @@
 --                               sends both histories to one residue;
 --   * `constant⇔universal`    : an opener is constant exactly when every
 --                               producer is deniable against it;
---   * `constant-class-largest`: any class of openers against which the
---                               partial producer is deniable lies inside
---                               the constant openers (so that class is
---                               the largest such class);
---   * `constant-class-exact`  : against the partial producer the
---                               condition is the constant-opener
---                               condition, in both directions.
+--
+-- Not shown here: `IsConstantOpener d` unfolds by definition to
+-- `d (produce-partial Intact) ≡ d (produce-partial Lost)`, so "the
+-- constant openers are exactly those the partial producer is deniable
+-- against" is an unfolding, not a theorem, and is not stated.
 --
 -- Scope: the two-point `History` and `Residue` of `EchoDeniability`
 -- only.  No cryptographic, side-channel or adaptive-adversary claim.
@@ -57,7 +54,8 @@ deniable⇔collapses : (f : History → Residue) →
 deniable⇔collapses f = deniable→collapses f , collapses→deniable f
 
 -- An opener is constant exactly when every producer is deniable
--- against it.
+-- against it.  The right-to-left half is instantiation at
+-- `produce-partial`, since `IsConstantOpener` is defined through it.
 constant→universal : (d : Residue → History) → IsConstantOpener d →
                      (f : History → Residue) → d (f Intact) ≡ d (f Lost)
 constant→universal d c f = lemma (f Intact) (f Lost)
@@ -78,21 +76,3 @@ constant⇔universal : (d : Residue → History) →
   × (((f : History → Residue) → d (f Intact) ≡ d (f Lost)) → IsConstantOpener d)
 constant⇔universal d = constant→universal d , universal→constant d
 
--- Exactness against the partial producer, both directions.
-constant-class-exact : (d : Residue → History) →
-  (IsConstantOpener d → d (produce-partial Intact) ≡ d (produce-partial Lost))
-  × (d (produce-partial Intact) ≡ d (produce-partial Lost) → IsConstantOpener d)
-constant-class-exact d = (λ c → c) , (λ e → e)
-
--- Largest class: any class of openers against which the partial
--- producer is deniable is contained in the constant openers.
-constant-class-largest :
-  (P : (Residue → History) → Set) →
-  ((d : Residue → History) → P d →
-     d (produce-partial Intact) ≡ d (produce-partial Lost)) →
-  (d : Residue → History) → P d → IsConstantOpener d
-constant-class-largest P h d p = h d p
-
--- The class is proper: `partial-witness` is not a constant opener.
-partial-witness-not-constant : IsConstantOpener partial-witness → Intact ≡ Lost
-partial-witness-not-constant c = c
