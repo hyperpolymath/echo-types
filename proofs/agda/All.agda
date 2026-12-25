@@ -138,6 +138,7 @@ open import Echo.Index.ThinPoset
 open import Echo.Modality.Interface
 open import Echo.Modality.Core
 open import Echo.Separation.NotResourceInstance
+import Echo.Separation.MeasureLossyRefuted  -- unconditional "every measure is lossy" refuted; prop-valued measures lossy
 open import Echo.Measure.Interface
 open import Echo.Measure.Examples
 

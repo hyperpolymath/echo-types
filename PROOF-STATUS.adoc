@@ -437,7 +437,11 @@ stdlib 2.4; the `All.agda` closure was not re-run.
 
 | `Echo.Separation.NotResourceInstance.measure-not-injective`
 | Conditional: a measure that already agrees on two distinct echoes
-identifies them. It does not show every measure is lossy.
+identifies them. It does not show every measure is lossy. *Settled
+2026-12-25* in `Echo.Separation.MeasureLossyRefuted`: "every measure is lossy"
+is refuted (`not-every-measure-lossy`, by the identity measure); every measure
+into a target with at most one element is lossy (`prop-measure-lossy`). Checked
+as a single module with Agda 2.9.0 and stdlib 2.4; `All.agda` not re-run.
 
 | `EchoAbstractionBarrier`
 | Shows affine consumers are blind and `proj₁` is not. There is no enforced
