@@ -18,8 +18,13 @@ branches, and then carries the union of the two predicates (a choice).
 unarmed cell and never recovers an input that fails its claim.
 `+Discipline.progress+`: it has a run that completes. `+choice-take+`, and four
 matched negatives (double replay; replay after a one-sided arm), with a
-Bool-pair instance. Proved for a command language with no loops, functions or
-cell-valued expressions; not a refinement of any runtime. Wired into
+Bool-pair instance. Loops: `+t-loop+` types a loop by an invariant context
+that the entry context and the end of the body both weaken to (`+_≼_+`), so
+the head of a loop is one more place where paths meet. `+sound+` covers every
+run of a loop, `+loop-any-turns+` gives a completing run for each number of
+turns, and there are two loop positives and four loop negatives. Proved for a
+command language with no functions, conditions or cell-valued expressions; not
+a refinement of any runtime. Wired into
 `+All.agda+`, pinned in `+Smoke.agda+`.
 
 ==== Added (2026-12-07)

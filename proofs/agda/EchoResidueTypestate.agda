@@ -12,7 +12,8 @@
 --
 -- Setting. Cells are named by an index type `I` and live in a store. A
 -- usage program can only arm a named cell, replay-and-consume a named cell,
--- sequence, and choose between two branches. There are no cell-valued
+-- sequence, choose between two branches, and repeat a body any number of
+-- times. There are no cell-valued
 -- expressions, so a program cannot copy a cell: that is how the trajectory
 -- assumption is met, by the shape of the language.
 --
@@ -39,9 +40,19 @@
 --   * matched negatives: a double replay is ill typed and every run of it
 --     faults; a replay after a one-sided arm is ill typed and has a
 --     faulting run.
+--   * loops: the head of a loop is one more place where paths meet. The
+--     rule `t-loop` asks for an invariant context that the entry context
+--     and the end of the body can both be weakened to (`_≼_`). `sound`
+--     covers every run, whatever the number of turns; `loop-any-turns`
+--     gives a completing run for each number of turns. A body may arm a
+--     cell and leave it (`leave-in-loop-typed`), and that cell is dead
+--     after the loop (`take-after-loop-ill-typed`). A body that replays
+--     a cell it did not arm is ill typed (`outer-take-in-loop-ill-typed`)
+--     and faults on its second turn (`outer-take-in-loop-can-fault`).
 --
--- Scope. Proved for this command language only: no loops, no functions,
--- no cells passed as values, no concurrency. Replay returns the STORED
+-- Scope. Proved for this command language only: no functions, no cells
+-- passed as values, no concurrency. A loop here repeats its body a number
+-- of times the program does not choose: there are no conditions. Replay returns the STORED
 -- input (`takeForReverse`); `replay-is-left-inverse` relates that to an
 -- inverse-operation implementation only at the recorded output. Nothing
 -- here is a refinement proof of a runtime (007, JtV or any other), and
@@ -54,11 +65,12 @@ open import Data.Bool.Base using (Bool; true; false)
 open import Data.Bool.Properties using () renaming (_≟_ to _≟ᵇ_)
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Maybe.Base using (Maybe; just; nothing)
+open import Data.Nat.Base using (ℕ; zero) renaming (suc to 1+_)
 open import Data.Product.Base using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.Definitions using (DecidableEquality)
 open import Relation.Binary.PropositionalEquality
-  using (_≡_; refl; sym; trans; cong; cong₂; subst₂)
+  using (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
 open import Relation.Nullary using (¬_; yes; no)
 
 open import Echo using (Echo; echo-intro)
@@ -143,6 +155,38 @@ module Discipline
   ⊩-⊓ʳ {t₁ = live P} dead-any        = dead-any
   ⊩-⊓ʳ {t₁ = live P} (live-held e q) = live-held e (inj₂ q)
 
+  -- Weakening. `t ≼ t′`: whatever `t` tracks, `t′` tracks too. A state
+  -- may be weakened to `dead`, and a live state to a wider predicate.
+  data _≼_ : TState → TState → Set (b ⊔ suc p) where
+    ≼-dead : ∀ {t} → t ≼ dead
+    ≼-live : ∀ {P Q} → (∀ {y} → P y → Q y) → live P ≼ live Q
+
+  ≼-refl : ∀ {t} → t ≼ t
+  ≼-refl {dead}   = ≼-dead
+  ≼-refl {live P} = ≼-live (λ q → q)
+
+  ⊩-≼ : ∀ {t t′ s} → t ≼ t′ → t ⊩ s → t′ ⊩ s
+  ⊩-≼ ≼-dead     _               = dead-any
+  ⊩-≼ (≼-live w) (live-held e q) = live-held e (w q)
+
+  -- Weakening cannot bring a dead state back.
+  dead-≼ : ∀ {t} → dead ≼ t → t ≡ dead
+  dead-≼ ≼-dead = refl
+
+  update-≼ : ∀ {Γ : Ctx} {t} (k : I) → t ≼ Γ k →
+             ∀ j → (Γ [ k ↦ t ]) j ≼ Γ j
+  update-≼ k le j with k ≟ j
+  ... | yes refl = le
+  ... | no  _    = ≼-refl
+
+  update²-≼ : ∀ {Γ : Ctx} {t t′} (k : I) → t′ ≼ Γ k →
+              ∀ j → ((Γ [ k ↦ t ]) [ k ↦ t′ ]) j ≼ Γ j
+  update²-≼ k le j with k ≟ j
+  ... | yes refl = le
+  ... | no  k≢j with k ≟ j
+  ...   | yes k≡j = ⊥-elim (k≢j k≡j)
+  ...   | no  _   = ≼-refl
+
   ⊨-update : ∀ {Γ σ t s} (k : I) → Γ ⊨ σ → t ⊩ s →
              (Γ [ k ↦ t ]) ⊨ (σ [ k ↦ s ])
   ⊨-update k inv ts j with k ≟ j
@@ -179,6 +223,7 @@ module Discipline
     take : I → (R : A → Set r) → Use   -- replay and consume; claim R
     _⨾_  : Use → Use → Use             -- sequence
     _∣_  : Use → Use → Use             -- either branch may run
+    loop : Use → Use                   -- the body, any number of times
 
   -- Typing. `⊢ u ∶ Γ ⇒ Δ`: from context Γ, program u is safe and ends in Δ.
   data ⊢_∶_⇒_ : Use → Ctx → Ctx → Set (i ⊔ a ⊔ b ⊔ suc p ⊔ suc r) where
@@ -191,6 +236,10 @@ module Discipline
     t-seq  : ∀ {Γ Δ Θ u v} → ⊢ u ∶ Γ ⇒ Δ → ⊢ v ∶ Δ ⇒ Θ → ⊢ u ⨾ v ∶ Γ ⇒ Θ
     t-alt  : ∀ {Γ Δ₁ Δ₂ u v} → ⊢ u ∶ Γ ⇒ Δ₁ → ⊢ v ∶ Γ ⇒ Δ₂ →
              ⊢ u ∣ v ∶ Γ ⇒ (λ j → Δ₁ j ⊓ Δ₂ j)
+    -- Θ is the loop invariant: the entry context weakens to it, the body
+    -- is typed from it, and the end of the body weakens back to it.
+    t-loop : ∀ {Γ Θ Δ u} → (∀ j → Γ j ≼ Θ j) → ⊢ u ∶ Θ ⇒ Δ →
+             (∀ j → Δ j ≼ Θ j) → ⊢ loop u ∶ Γ ⇒ Θ
 
   -- Evaluation. A run ends in a store or in a fault. The three faults of
   -- `take` are: the cell was never armed, the cell is spent, and the
@@ -220,6 +269,10 @@ module Discipline
     e-seq-fault : ∀ {σ u v} → σ ⊢ u ⇓ fault → σ ⊢ u ⨾ v ⇓ fault
     e-left    : ∀ {σ u v o} → σ ⊢ u ⇓ o → σ ⊢ u ∣ v ⇓ o
     e-right   : ∀ {σ u v o} → σ ⊢ v ⇓ o → σ ⊢ u ∣ v ⇓ o
+    e-loop-stop  : ∀ {σ u} → σ ⊢ loop u ⇓ done σ
+    e-loop-step  : ∀ {σ σ′ u o} → σ ⊢ u ⇓ done σ′ → σ′ ⊢ loop u ⇓ o →
+                   σ ⊢ loop u ⇓ o
+    e-loop-fault : ∀ {σ u} → σ ⊢ u ⇓ fault → σ ⊢ loop u ⇓ fault
 
   ----------------------------------------------------------------------
   -- Soundness and progress.
@@ -249,6 +302,15 @@ module Discipline
   ... | σ₁ , eq , inv₁ = σ₁ , eq , (λ j → ⊩-⊓ˡ (inv₁ j))
   sound inv (t-alt tu tv) (e-right ev) with sound inv tv ev
   ... | σ₁ , eq , inv₁ = σ₁ , eq , (λ j → ⊩-⊓ʳ (inv₁ j))
+  sound {σ = σ} inv (t-loop enter tu back) e-loop-stop =
+    σ , refl , (λ j → ⊩-≼ (enter j) (inv j))
+  sound inv (t-loop enter tu back) (e-loop-step eu el)
+    with sound (λ j → ⊩-≼ (enter j) (inv j)) tu eu
+  ... | σ₁ , refl , inv₁ =
+    sound (λ j → ⊩-≼ (back j) (inv₁ j)) (t-loop (λ j → ≼-refl) tu back) el
+  sound inv (t-loop enter tu back) (e-loop-fault eu)
+    with sound (λ j → ⊩-≼ (enter j) (inv j)) tu eu
+  ... | σ₁ , () , inv₁
 
   no-fault : ∀ {Γ Δ σ u} → Γ ⊨ σ → ⊢ u ∶ Γ ⇒ Δ → ¬ (σ ⊢ u ⇓ fault)
   no-fault inv tu eu with sound inv tu eu
@@ -275,6 +337,7 @@ module Discipline
   ... | σ₃ , ev = σ₃ , e-seq eu ev
   progress inv (t-alt tu tv) with progress inv tu
   ... | σ₁ , eu = σ₁ , e-left eu
+  progress {σ = σ} inv (t-loop enter tu back) = σ , e-loop-stop
 
   ----------------------------------------------------------------------
   -- Choice.
@@ -333,6 +396,93 @@ module Discipline
     ∀ {σ k x} {R : A → Set r} → σ k ≡ nothing →
     σ ⊢ (arm k x ∣ skip) ⨾ take k R ⇓ fault
   one-sided-arm-can-fault σk = e-seq (e-right e-skip) (e-unarmed σk)
+
+  ----------------------------------------------------------------------
+  -- Loops.
+  ----------------------------------------------------------------------
+
+  -- The body run exactly n times.
+  turns : ℕ → Use → Use
+  turns zero   u = skip
+  turns (1+ n) u = u ⨾ turns n u
+
+  -- A run of n turns is a run of the loop.
+  turns⇒loop : ∀ {σ o u} n → σ ⊢ turns n u ⇓ o → σ ⊢ loop u ⇓ o
+  turns⇒loop zero   e-skip           = e-loop-stop
+  turns⇒loop (1+ n) (e-seq eu er)    = e-loop-step eu (turns⇒loop n er)
+  turns⇒loop (1+ n) (e-seq-fault eu) = e-loop-fault eu
+
+  -- From a store that the invariant tracks, the body can run any number of
+  -- turns, and the invariant tracks the store after them.
+  turns-progress :
+    ∀ {Θ Δ σ u} n → Θ ⊨ σ → ⊢ u ∶ Θ ⇒ Δ → (∀ j → Δ j ≼ Θ j) →
+    Σ Store (λ σ′ → (σ ⊢ turns n u ⇓ done σ′) × (Θ ⊨ σ′))
+  turns-progress {σ = σ} zero inv tu back = σ , e-skip , inv
+  turns-progress (1+ n) inv tu back with progress inv tu
+  ... | σ₁ , eu with sound inv tu eu
+  ... | σ₂ , refl , inv₁
+    with turns-progress n (λ j → ⊩-≼ (back j) (inv₁ j)) tu back
+  ... | σ₃ , er , inv₃ = σ₃ , e-seq eu er , inv₃
+
+  -- A well-typed loop has a completing run of each number of turns.
+  loop-any-turns :
+    ∀ {Γ Θ σ u} n → Γ ⊨ σ → ⊢ loop u ∶ Γ ⇒ Θ →
+    Σ Store (λ σ′ → (σ ⊢ turns n u ⇓ done σ′) × (Θ ⊨ σ′))
+  loop-any-turns n inv (t-loop enter tu back) =
+    turns-progress n (λ j → ⊩-≼ (enter j) (inv j)) tu back
+
+  -- A body may arm a cell and replay it within one turn.
+  arm-take-in-loop-typed :
+    ∀ {Γ k x} {R : A → Set r} (P : B → Set p) → P (f x) →
+    (∀ {y} → P y → (x′ : A) → f x′ ≡ y → R x′) → Γ k ≡ dead →
+    ⊢ loop (arm k x ⨾ take k R) ∶ Γ ⇒ Γ
+  arm-take-in-loop-typed {Γ = Γ} {k = k} P q agree Γk =
+    t-loop (λ j → ≼-refl)
+           (t-seq (t-arm P q) (t-take (update-same Γ k (live P)) agree))
+           (update²-≼ k (subst (dead ≼_) (sym Γk) ≼-dead))
+
+  -- A body may arm a cell and leave it: the state it leaves weakens back
+  -- to the invariant.
+  leave-in-loop-typed :
+    ∀ {Γ k x} (P : B → Set p) → P (f x) → live P ≼ Γ k →
+    ⊢ loop (arm k x) ∶ Γ ⇒ Γ
+  leave-in-loop-typed {k = k} P q le =
+    t-loop (λ j → ≼-refl) (t-arm P q) (update-≼ k le)
+
+  -- That cell is not live after the loop when it was dead before it: the
+  -- loop may have run no turn. So a replay after the loop is ill typed ...
+  take-after-loop-ill-typed :
+    ∀ {Γ Δ k x} {R : A → Set r} → Γ k ≡ dead →
+    ¬ (⊢ loop (arm k x) ⨾ take k R ∶ Γ ⇒ Δ)
+  take-after-loop-ill-typed {k = k} Γk
+    (t-seq (t-loop {Θ = Θ} enter _ _) (t-take Θk _)) =
+    dead≢live (trans (sym (dead-≼ (subst (_≼ Θ k) Γk (enter k)))) Θk)
+
+  -- ... and from a store where the cell was never armed it has a run that
+  -- faults: the run of no turns.
+  take-after-loop-can-fault :
+    ∀ {σ k x} {R : A → Set r} → σ k ≡ nothing →
+    σ ⊢ loop (arm k x) ⨾ take k R ⇓ fault
+  take-after-loop-can-fault σk = e-seq e-loop-stop (e-unarmed σk)
+
+  -- A body that replays a cell it does not arm is ill typed from every
+  -- context: the end of the body has the cell dead, the invariant needs it
+  -- live, and weakening cannot bring a dead state back ...
+  outer-take-in-loop-ill-typed :
+    ∀ {Γ Δ k} {R : A → Set r} → ¬ (⊢ loop (take k R) ∶ Γ ⇒ Δ)
+  outer-take-in-loop-ill-typed {k = k} (t-loop {Θ = Θ} _ (t-take Θk _) back) =
+    dead≢live
+      (sym (dead-≼ (subst₂ _≼_ (update-same Θ k dead) Θk (back k))))
+
+  -- ... and from a store where the cell is armed, the second turn faults,
+  -- by `once-only`.
+  outer-take-in-loop-can-fault :
+    ∀ {σ k y c x} {R : A → Set r} → σ k ≡ just (y , c) →
+    takeForReverse c ≡ just x → R x → σ ⊢ loop (take k R) ⇓ fault
+  outer-take-in-loop-can-fault {σ = σ} {k = k} {y = y} {c = c} σk tk rx =
+    e-loop-step (e-take σk tk rx)
+      (e-loop-fault
+        (e-spent (update-same σ k (just (y , consume c))) (once-only c)))
 
 ------------------------------------------------------------------------
 -- A worked instance, so that the statements above are seen inhabited.
@@ -403,3 +553,24 @@ module Example-ForgetSecond where
 
   overclaim-ill-typed : ∀ {Δ} → ¬ (⊢ overclaim ∶ empty-ctx ⇒ Δ)
   overclaim-ill-typed t = no-fault empty-tracked t overclaim-faults
+
+  -- A loop that arms the cell and replays it within each turn. It is well
+  -- typed with the empty context as its invariant, no run of it faults,
+  -- and it has a completing run of three turns.
+  loop-program : Use
+  loop-program = loop (arm true (true , true) ⨾ take true first-is-true)
+
+  loop-program-typed : ⊢ loop-program ∶ empty-ctx ⇒ empty-ctx
+  loop-program-typed =
+    arm-take-in-loop-typed (λ y → y ≡ true) refl
+      (λ y≡ x fx≡y → trans fx≡y y≡) refl
+
+  loop-program-never-faults : ¬ (empty-store ⊢ loop-program ⇓ fault)
+  loop-program-never-faults = no-fault empty-tracked loop-program-typed
+
+  loop-program-three-turns :
+    Σ Store (λ σ′ →
+      (empty-store ⊢ turns 3 (arm true (true , true) ⨾ take true first-is-true)
+         ⇓ done σ′)
+      × (empty-ctx ⊨ σ′))
+  loop-program-three-turns = loop-any-turns 3 empty-tracked loop-program-typed

@@ -303,8 +303,9 @@ kernel** — the boundary is real and lives outside this core.
 | `EchoResidueTypestate`
 | Imports Echo and the holding/spent cell API. A typestate over named cells
   in a command language with no cell-valued expressions: soundness, progress,
-  a choice meet at joins and matched negatives. No new kernel axiom. No loops,
-  no functions and no refinement of a runtime.
+  a choice meet at joins, loops typed by an invariant with weakening, and
+  matched negatives. No new kernel axiom. No functions and no refinement of a
+  runtime.
   It does not enforce runtime linearity or alias prevention.
 
 | *Derived — lawful compositional measurement*
