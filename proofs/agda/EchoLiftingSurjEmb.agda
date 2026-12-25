@@ -28,12 +28,13 @@ module EchoLiftingSurjEmb where
 open import Echo                        using (Echo)
 open import EchoImageFactorizationProp  using (TruncInterface; module ImageProp)
 open import EchoLiftingUniqueness       using (Square; top; bottom; commutes;
+                                               Funext; isContr;
                                                Filler)
 
 open import Level                using (Level)
 open import Data.Product.Base    using (Σ; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality
-                                 using (_≡_; refl; cong; trans)
+                                 using (_≡_; refl; cong; trans; sym)
 
 -- Every fibre is a proposition.
 PropFibres : ∀ {ℓ} {X Y : Set ℓ} → (X → Y) → Set ℓ
@@ -105,3 +106,73 @@ module _ {ℓ : Level} (T : TruncInterface ℓ) {A B : Set ℓ} (f : A → B) wh
       (t : Filler s) → ∀ w → proj₁ t w ≡ proj₁ image-right-filler w
     image-right-diagonal-unique =
       SurjEmb.surj-emb-diagonal-unique T surj right-prop-fibres s
+
+------------------------------------------------------------------------
+-- Full uniqueness: the filler type is contractible, GIVEN function
+-- extensionality as an argument (and the truncation interface).
+
+module SurjEmbContr {ℓ : Level} (T : TruncInterface ℓ) (ext : Funext ℓ ℓ)
+                    {A B X Y : Set ℓ} {l : A → B} {r : X → Y}
+                    (surj : ∀ w → TruncInterface.Trunc T (Echo l w))
+                    (emb  : PropFibres r)
+                    (s : Square l r) where
+  open TruncInterface T
+
+  private
+    T1 : Set ℓ
+    T1 = ∀ w → Echo r (bottom s w)
+
+    -- Triangle-plus-coherence data between two points of one fibre.
+    Q : ∀ {v} (p q : Echo r v) → Set ℓ
+    Q p q = Σ (proj₁ p ≡ proj₁ q) λ h →
+            trans (cong r h) (proj₂ q) ≡ proj₂ p
+
+    T2 : T1 → Set ℓ
+    T2 g = ∀ z → Q (g (l z)) (top s z , commutes s z)
+
+    enc : ∀ {v} {p q : Echo r v} → p ≡ q → Q p q
+    enc refl = refl , refl
+
+    dec : ∀ {v} {p q : Echo r v} → Q p q → p ≡ q
+    dec {p = _ , _} {q = _ , _} (refl , refl) = refl
+
+    enc-dec : ∀ {v} {p q : Echo r v} (m : Q p q) → enc (dec m) ≡ m
+    enc-dec {p = _ , _} {q = _ , _} (refl , refl) = refl
+
+    cancel : ∀ {v} {p q : Echo r v} (u : p ≡ q) → refl ≡ trans (sym u) u
+    cancel refl = refl
+
+    path-canon : ∀ {v} {p q : Echo r v} (e : p ≡ q)
+               → e ≡ trans (sym (emb v p p)) (emb v p q)
+    path-canon {v} {p} refl = cancel (emb v p p)
+
+    Q-prop : ∀ {v} {p q : Echo r v} (m m′ : Q p q) → m ≡ m′
+    Q-prop m m′ =
+      trans (sym (enc-dec m))
+        (trans (cong enc (trans (path-canon (dec m))
+                                (sym (path-canon (dec m′)))))
+               (enc-dec m′))
+
+    to : Filler s → Σ T1 T2
+    to (d , H , K , c) = (λ w → d w , K w) , (λ z → H z , c z)
+
+    from : Σ T1 T2 → Filler s
+    from (g , m) = (λ w → proj₁ (g w))
+                 , (λ z → proj₁ (m z))
+                 , (λ w → proj₂ (g w))
+                 , (λ z → proj₂ (m z))
+
+    c0 : Filler s
+    c0 = SurjEmb.surj-emb-filler T surj emb s
+
+    all-eq : (t : Σ T1 T2) → to c0 ≡ t
+    all-eq (g , m) =
+      go (ext (λ w → emb (bottom s w) (proj₁ (to c0) w) (g w))) m
+      where
+      go : ∀ {g′} (e : proj₁ (to c0) ≡ g′) (m′ : T2 g′) → to c0 ≡ (g′ , m′)
+      go refl m′ =
+        cong (proj₁ (to c0) ,_) (ext (λ z → Q-prop (proj₂ (to c0) z) (m′ z)))
+
+  -- (merely inhabited fibres) ⊥ (propositional fibres).
+  surj-emb-orthogonal : isContr (Filler s)
+  surj-emb-orthogonal = c0 , λ t → cong from (all-eq (to t))
