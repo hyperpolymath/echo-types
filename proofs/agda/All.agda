@@ -9,6 +9,7 @@ open import EchoDisplayed
 open import EchoTotalCompletion
 open import EchoOrthogonalFactorizationSystem
 open import EchoLiftingUniqueness
+open import EchoLiftingSurjEmb
 open import EchoImageFactorization
 open import EchoImageFactorizationProp
 open import EchoNoSectionGeneric
@@ -39,6 +40,8 @@ open import EchoIntegration
 open import EchoCNOBridge
 open import EchoReversibilityBridge
 open import EchoResidueCell
+open import EchoResidueTypestate using
+  ( replay-is-left-inverse; module Discipline; module Example-ForgetSecond )
 
 open import EchoApprox
 open import EchoApproxInstance

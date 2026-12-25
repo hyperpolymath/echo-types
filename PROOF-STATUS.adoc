@@ -461,6 +461,24 @@ for types in one universe. The unconditional statement is open, so the
 echo factorisation is not shown orthogonal outright. The system in view is
 the trivial (equivalences, all maps) one.
 
+| `EchoLiftingSurjEmb` (`surj-emb-filler`, `surj-emb-diagonal-unique`)
+| Conditional on a `TruncInterface` argument, one universe. Proves that a
+filler exists (with coherence) and that the diagonal of any filler is
+pointwise unique, for merely surjective left maps against maps with
+propositional fibres, and for both legs of the truncated image
+factorisation. Given function extensionality as an explicit argument, the
+whole filler type is contractible (`surj-emb-orthogonal`,
+`image-left-orthogonal`, `image-right-orthogonal`).
+Also proved, without funext: a map that lifts against every map with
+propositional fibres has merely inhabited fibres, and a map against which
+every map with merely inhabited fibres lifts has propositional fibres. So,
+for (merely inhabited fibres, propositional fibres) in one universe and under
+the truncation interface: factorisation (already in
+`EchoImageFactorizationProp`), unique lifting, and mutual determination of
+the classes are proved. Not proved: closure of the classes under composition,
+and no packaged orthogonal-factorisation-system record. The `--safe` build
+still supplies no truncation.
+
 | `EchoVariance`, `EchoGradedComonadF1` (Smoke comments)
 | The maps do not supply a graded monad, the fibre round trips are not an
 adjunction, and F1 is a lossless writer that does not mention Echo.

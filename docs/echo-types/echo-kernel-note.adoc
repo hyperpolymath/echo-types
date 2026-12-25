@@ -100,7 +100,8 @@ kernel** — the boundary is real and lives outside this core.
   `EchoSearchExample`, `EchoThermodynamicsArbitrary`,
   `EchoThermoCollapseImpossible`, `EchoAbstractionBarrier`,
   `EchoOrthogonalFactorizationSystem`, `EchoImageFactorization`,
-  `EchoImageFactorizationProp`,
+  `EchoImageFactorizationProp`, `EchoLiftingUniqueness`,
+  `EchoLiftingSurjEmb`,
   `EchoNoSectionGeneric`, `EchoLossTaxonomy`, `EchoResidueTaxonomy`,
   `EchoDecorationStructure`, `EchoObservationalEquivalence`,
   `EchoOFSUnivF5`, `EchoOFSUnivF5Diag`, `EchoOFSUnivF5Iso`,
@@ -128,6 +129,12 @@ kernel** — the boundary is real and lives outside this core.
   `EchoImageFactorizationProp` is the (epi, mono) earn-back
   module-parameterised in a `TruncInterface` (closes the
   truncation gate flagged by `EchoImageFactorization`);
+  `EchoLiftingUniqueness` states the lifting problem and filler type
+  (unique fillers for an identity left leg given funext as an
+  argument; for a general equivalence only conditionally);
+  `EchoLiftingSurjEmb` proves unique lifting of maps with merely
+  inhabited fibres against maps with propositional fibres, under the
+  same `TruncInterface` and funext as an argument;
   `EchoCanonicalIdentitySuite` re-exports the cohort as a single
   entry point; `EchoNoSectionGeneric` / `EchoLossTaxonomy` /
   `EchoResidueTaxonomy` / `EchoDecorationStructure` /
@@ -298,6 +305,14 @@ kernel** — the boundary is real and lives outside this core.
 | Native CNO logical equivalences retain the existing model assumptions.
   The residue protocol imports the pure holding/spent cell API and proves
   at-most-one reversal on an explicitly authoritative sequential trajectory.
+
+| *Derived — typing discipline for residue cells*
+| `EchoResidueTypestate`
+| Imports Echo and the holding/spent cell API. A typestate over named cells
+  in a command language with no cell-valued expressions: soundness, progress,
+  a choice meet at joins, loops typed by an invariant with weakening, and
+  matched negatives. No new kernel axiom. No functions and no refinement of a
+  runtime.
   It does not enforce runtime linearity or alias prevention.
 
 | *Derived — lawful compositional measurement*

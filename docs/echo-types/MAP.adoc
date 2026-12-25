@@ -165,6 +165,13 @@ in the Pillar F4 template style.
   the previously-pending (epi, mono) form now lands without
   committing the kernel to a specific truncation primitive.
   `proofs/agda/EchoImageFactorizationProp.agda`.
+* *Unique lifting (2026-12-25)* — the lifting problem, the filler
+  type with its coherence, and contractibility of fillers for maps
+  with merely inhabited fibres against maps with propositional
+  fibres. Conditional on the truncation interface and on function
+  extensionality as an explicit argument.
+  `proofs/agda/EchoLiftingUniqueness.agda`,
+  `proofs/agda/EchoLiftingSurjEmb.agda`.
 * *Generic no-left-inverse theorem* — `no-section-of-collapsing-map`: for ANY
   collapsing map with two distinct elements landing on the same
   image, no left inverse exists. Lifts the previous single-instance
@@ -728,6 +735,11 @@ The honesty layer. *Read before citing any claim above as final.*
   within a fibre; supplied finite source families yield alphabet bounds.
 * `[REAL]` `EchoResidueProtocol`: at-most-one reversal along an explicitly
   authoritative sequential trajectory; runtime linearity remains open.
+* `[REAL]` `EchoResidueTypestate`: a typing discipline for named residue
+  cells. A well-typed usage program never replays a spent or unarmed cell and
+  never recovers an input that fails its claim; a cell live on both branches
+  of a join carries a choice. A loop is typed by an invariant that the entry
+  and the end of the body both weaken to. No functions or runtime refinement.
 * `[REAL]` `Echo.Measure.Composition`: lawful monoid measurement,
   nonrecoverability from length and a constant-one no-homomorphism control.
 
