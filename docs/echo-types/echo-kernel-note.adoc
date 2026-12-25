@@ -100,7 +100,8 @@ kernel** — the boundary is real and lives outside this core.
   `EchoSearchExample`, `EchoThermodynamicsArbitrary`,
   `EchoThermoCollapseImpossible`, `EchoAbstractionBarrier`,
   `EchoOrthogonalFactorizationSystem`, `EchoImageFactorization`,
-  `EchoImageFactorizationProp`,
+  `EchoImageFactorizationProp`, `EchoLiftingUniqueness`,
+  `EchoLiftingSurjEmb`,
   `EchoNoSectionGeneric`, `EchoLossTaxonomy`, `EchoResidueTaxonomy`,
   `EchoDecorationStructure`, `EchoObservationalEquivalence`,
   `EchoOFSUnivF5`, `EchoOFSUnivF5Diag`, `EchoOFSUnivF5Iso`,
@@ -128,6 +129,12 @@ kernel** — the boundary is real and lives outside this core.
   `EchoImageFactorizationProp` is the (epi, mono) earn-back
   module-parameterised in a `TruncInterface` (closes the
   truncation gate flagged by `EchoImageFactorization`);
+  `EchoLiftingUniqueness` states the lifting problem and filler type
+  (unique fillers for an identity left leg given funext as an
+  argument; for a general equivalence only conditionally);
+  `EchoLiftingSurjEmb` proves unique lifting of maps with merely
+  inhabited fibres against maps with propositional fibres, under the
+  same `TruncInterface` and funext as an argument;
   `EchoCanonicalIdentitySuite` re-exports the cohort as a single
   entry point; `EchoNoSectionGeneric` / `EchoLossTaxonomy` /
   `EchoResidueTaxonomy` / `EchoDecorationStructure` /
