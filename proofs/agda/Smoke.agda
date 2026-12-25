@@ -1430,3 +1430,36 @@ open import Echo.Measure.Composition using
   ; constant-one-monotone; constant-one-not-additive-unit
   ; constant-one-not-homomorphism )
 
+
+-- EchoResidueTypestate — a typing discipline for named residue cells: the
+-- usage discipline that `EchoResidueCell` and `EchoResidueProtocol` leave
+-- open. A static state per cell (`dead`, or `live P` for a predicate on
+-- outputs), a meet at joins that unions the predicates (choice), and a
+-- command language with no cell-valued expressions. Headlines: `sound`
+-- (a well-typed program never replays a spent or unarmed cell and never
+-- recovers an input that fails its claim), `progress`, `choice-take`, and
+-- the matched negatives. Pinned through the Bool-pair instance, which also
+-- shows the statements inhabited. Loops: the rule `t-loop` with weakening
+-- `_≼_`, `loop-any-turns`, and the loop positives and matched negatives.
+-- No functions or runtime refinement.
+open import EchoResidueTypestate using
+  ( replay-is-left-inverse
+  ; module Discipline
+  ; module Example-ForgetSecond
+  )
+open EchoResidueTypestate.Example-ForgetSecond using
+  ( TState; _⊓_; _⊩_; _⊨_; Use; ⊢_∶_⇒_; Outcome; _⊢_⇓_
+  ; held-take; live-holds
+  ; sound; no-fault; take-progress; progress
+  ; choice-take
+  ; double-take-ill-typed; double-take-faults
+  ; one-sided-arm-ill-typed; one-sided-arm-can-fault
+  ; program-typed; run-left; run-right; program-never-faults
+  ; overclaim-faults; overclaim-ill-typed
+  ; _≼_; ≼-refl; ⊩-≼; dead-≼
+  ; turns; turns⇒loop; turns-progress; loop-any-turns
+  ; arm-take-in-loop-typed; leave-in-loop-typed
+  ; take-after-loop-ill-typed; take-after-loop-can-fault
+  ; outer-take-in-loop-ill-typed; outer-take-in-loop-can-fault
+  ; loop-program-typed; loop-program-never-faults; loop-program-three-turns
+  )
