@@ -18,7 +18,11 @@
 --     filler type), given funext.
 --   * Also proved: `filler-hae`, a coherent filler for any half-adjoint
 --     equivalence l (existence only, no funext needed).
---   * NOT proved here: uniqueness for an arbitrary equivalence l.  That
+--   * Conditional: `filler-contractible-from-equiv-ind` and
+--     `echo-left-orthogonal-from-equiv-ind` give uniqueness for any
+--     half-adjoint equivalence, GIVEN equivalence induction
+--     (univalence) and funext as explicit arguments.
+--   * NOT proved here: that uniqueness from funext alone.  That
 --     needs transport of the filler type along half-adjoint
 --     equivalence data and is left open.
 --   * Reading for the echo factorisation: the left leg
@@ -31,6 +35,9 @@
 ------------------------------------------------------------------------
 
 module EchoLiftingUniqueness where
+
+open import Echo                 using (Echo)
+open import EchoTotalCompletion  using (encode; decode; encode-decode)
 
 open import Level                using (Level; _⊔_)
 open import Data.Product.Base    using (Σ; _,_; proj₁; proj₂)
@@ -173,3 +180,59 @@ module _ {A : Set a} {B : Set b} {l : A → B} (e : IsHAE l)
     sym′ refl = refl
     go : ∀ {z′ z} (q : z′ ≡ z) → tr (cong l q) (t z′) ≡ t z
     go refl = refl
+
+------------------------------------------------------------------------
+-- CONDITIONAL uniqueness for a general equivalence.
+--
+-- Equivalence induction (what univalence supplies) is taken as an
+-- explicit hypothesis `EquivInd`, never a postulate.  Under it and
+-- funext, `filler-id-contractible` transports to every half-adjoint
+-- equivalence between types in one universe.  The unconditional
+-- statement (funext only) is NOT proved here.
+
+Orthogonal : {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
+           → (A → B) → (X → Y) → Set (a ⊔ b ⊔ x ⊔ y)
+Orthogonal l r = (s : Square l r) → isContr (Filler s)
+
+id-hae : {A : Set a} → IsHAE (λ (z : A) → z)
+id-hae = record { inv = λ z → z ; η = λ _ → refl ; ε = λ _ → refl
+                ; τ = λ _ → refl }
+
+-- Based equivalence induction, as a hypothesis.
+EquivInd : (a ℓ : Level) → Set (Level.suc (a ⊔ ℓ))
+EquivInd a ℓ =
+  {A : Set a} (P : (B : Set a) (l : A → B) → IsHAE l → Set ℓ)
+  → P A (λ z → z) id-hae
+  → {B : Set a} (l : A → B) (e : IsHAE l) → P B l e
+
+-- (equivalences, all maps) is orthogonal, GIVEN equivalence induction
+-- and funext.
+filler-contractible-from-equiv-ind :
+  EquivInd a (a ⊔ Level.suc (x ⊔ y)) → Funext a (x ⊔ y)
+  → {A B : Set a} (l : A → B) → IsHAE l
+  → {X : Set x} {Y : Set y} (r : X → Y) → Orthogonal l r
+filler-contractible-from-equiv-ind {a = a} {x = x} {y = y} ind ext l e r =
+  ind (λ B l′ _ → {X : Set x} {Y : Set y} (r′ : X → Y) → Orthogonal l′ r′)
+      (λ _ s → filler-id-contractible s ext)
+      l e r
+
+------------------------------------------------------------------------
+-- Applied to the echo factorisation's left map.
+
+module _ {A B : Set a} (f : A → B) where
+
+  encode-hae : IsHAE (encode f)
+  encode-hae = record
+    { inv = decode f
+    ; η   = λ _ → refl
+    ; ε   = encode-decode f
+    ; τ   = λ _ → refl
+    }
+
+  -- The left leg A → Σ B (Echo f) lifts uniquely against every map,
+  -- conditional on equivalence induction and funext.
+  echo-left-orthogonal-from-equiv-ind :
+    EquivInd a (a ⊔ Level.suc (x ⊔ y)) → Funext a (x ⊔ y)
+    → {X : Set x} {Y : Set y} (r : X → Y) → Orthogonal (encode f) r
+  echo-left-orthogonal-from-equiv-ind ind ext =
+    filler-contractible-from-equiv-ind ind ext (encode f) encode-hae
