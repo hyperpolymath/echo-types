@@ -10,6 +10,7 @@ open import EchoTotalCompletion
 open import EchoOrthogonalFactorizationSystem
 open import EchoLiftingUniqueness
 open import EchoLiftingSurjEmb
+open import EchoLiftingUniquenessFunext
 open import EchoImageOrthogonalSystem
 open import EchoImageFactorization
 open import EchoImageFactorizationProp

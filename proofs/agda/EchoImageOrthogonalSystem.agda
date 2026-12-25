@@ -22,8 +22,8 @@
 --     and are closed under composition; `mere-surj-cancel` and
 --     `prop-fibres-cancel` are the two cancellation laws.
 --   * `module FactorisationUnique`: two (left, right) factorisations
---     of one map are joined by a map with a two-sided inverse,
---     compatible with both legs; given funext, that compatible map is
+--     of one map are joined by a half-adjoint equivalence compatible
+--     with both legs; given funext, that compatible map is
 --     unique (its type is contractible).
 --   * `OrthogonalFactorisationSystem`: a record with exactly these
 --     fields, and `image-ofs`, its instance.
@@ -33,9 +33,9 @@
 --     `Echo f y` itself: the left leg forgets exactly the choice of
 --     echo).
 --
--- Not claimed: that "has a two-sided inverse" is a proposition (so the
--- uniqueness statement is about the comparison map with its
--- compatibility data, not about its inverse); anything across
+-- Not claimed: that "is a half-adjoint equivalence" is a proposition
+-- (so the uniqueness statement is about the comparison map with its
+-- compatibility data, not about its inverse data); anything across
 -- universes; any construction of the truncation.
 ------------------------------------------------------------------------
 
@@ -50,8 +50,10 @@ open import EchoLiftingSurjEmb
          lifts-against-prop-fibres⇒mere-surjective;
          mere-surjections-lift⇒prop-fibres)
 
+open import EchoLiftingUniquenessFunext  using (qinv→hae)
+
 open import Level                using (Level; suc)
-open import Data.Product.Base    using (Σ; _,_; proj₁; proj₂; _×_)
+open import Data.Product.Base    using (Σ; _,_; proj₁; proj₂)
 open import Function.Bundles     using (_↔_; mk↔ₛ′)
 open import Relation.Binary.PropositionalEquality
                                  using (_≡_; refl; cong; trans; sym)
@@ -250,6 +252,10 @@ module FactorisationUnique
   compare-compare-back j =
     prop-fibres⇒injective R₂ (trans (K₁₂ (from j)) (K₂₁ j))
 
+  -- Hence it is a half-adjoint equivalence.
+  compare-hae : IsHAE (proj₁ compare)
+  compare-hae = qinv→hae to from compare-back-compare compare-compare-back
+
   -- Given funext, the comparison with its compatibility data is unique.
   compare-unique : Funext ℓ ℓ → isContr (Filler sq₁₂)
   compare-unique ext = SurjEmbContr.surj-emb-orthogonal T ext L₁ R₂ sq₁₂
@@ -301,17 +307,16 @@ record OrthogonalFactorisationSystem (ℓ : Level) : Set (suc ℓ) where
     right-cancel : {A B C : Set ℓ} {f : A → B} {g : B → C}
                  → Right (λ a → g (f a)) → Right g → Right f
 
-    -- Two factorisations of one map are joined by a map compatible
-    -- with both legs that has a two-sided inverse.  (That this map,
-    -- with its compatibility data, is unique is `orthogonal`.)
+    -- Two factorisations of one map are joined by a half-adjoint
+    -- equivalence compatible with both legs.  (That this map, with
+    -- its compatibility data, is unique is `orthogonal`.)
     factor-unique :
       {A I₁ I₂ Y : Set ℓ}
       {l₁ : A → I₁} {r₁ : I₁ → Y} {l₂ : A → I₂} {r₂ : I₂ → Y}
       → Left l₁ → Right r₁ → Left l₂ → Right r₂
       → (agree : ∀ a → r₁ (l₁ a) ≡ r₂ (l₂ a))
       → Σ (Filler (comparison-square l₁ r₁ l₂ r₂ agree)) λ t →
-        Σ (I₂ → I₁) λ back →
-          (∀ i → back (proj₁ t i) ≡ i) × (∀ j → proj₁ t (back j) ≡ j)
+          IsHAE (proj₁ t)
 
 ------------------------------------------------------------------------
 -- The instance: (merely inhabited fibres, propositional fibres)
@@ -339,8 +344,7 @@ image-ofs T ext = record
   ; right-cancel = prop-fibres-cancel
   ; factor-unique = λ L₁ R₁ L₂ R₂ agree →
       let module U = FactorisationUnique T L₁ R₁ L₂ R₂ agree in
-      U.compare , proj₁ U.compare-back
-      , U.compare-back-compare , U.compare-compare-back
+      U.compare , U.compare-hae
   }
   where open LeftClass T
 

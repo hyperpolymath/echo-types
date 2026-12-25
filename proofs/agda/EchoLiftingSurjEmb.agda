@@ -28,8 +28,8 @@
 --     `mere-surjections-lift⇒prop-fibres`: each class is determined
 --     by lifting against the other (existence of fillers suffices).
 --
--- NOT assembled: a single packaged "orthogonal factorisation system"
--- record, and closure of the classes under composition.
+-- The packaged record, closure of the classes under composition and
+-- uniqueness of the factorisation are in `EchoImageOrthogonalSystem`.
 ------------------------------------------------------------------------
 
 module EchoLiftingSurjEmb where

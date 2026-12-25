@@ -22,16 +22,16 @@
 --     `echo-left-orthogonal-from-equiv-ind` give uniqueness for any
 --     half-adjoint equivalence, GIVEN equivalence induction
 --     (univalence) and funext as explicit arguments.
---   * NOT proved here: that uniqueness from funext alone.  That
---     needs transport of the filler type along half-adjoint
---     equivalence data and is left open.
+--   * Not proved in THIS module: that uniqueness from funext alone.
+--     It is proved in `EchoLiftingUniquenessFunext`
+--     (`filler-hae-contractible`, `hae-orthogonal`).
 --   * Reading for the echo factorisation: the left leg
 --     A → Σ B (Echo f) is an equivalence and the right leg is a
 --     projection, and every map is such a projection up to that
 --     equivalence.  So the system in view is the trivial
 --     (equivalences, all maps) one.  This module settles its
---     identity-left-leg case only; the README's "WFS, not yet OFS"
---     note stays accurate for general equivalences.
+--     identity-left-leg case; `EchoLiftingUniquenessFunext` settles
+--     the general case given funext.
 ------------------------------------------------------------------------
 
 module EchoLiftingUniqueness where
@@ -115,7 +115,8 @@ module _ {A : Set a} {X : Set x} {Y : Set y} {r : X → Y}
 
 ------------------------------------------------------------------------
 -- Arbitrary half-adjoint equivalence on the left: a COHERENT filler
--- exists (no funext).  Its uniqueness is not proved here.
+-- exists (no funext).  Its uniqueness is in
+-- `EchoLiftingUniquenessFunext`, given funext.
 
 record IsHAE {A : Set a} {B : Set b} (l : A → B) : Set (a ⊔ b) where
   field
@@ -150,7 +151,8 @@ module _ {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
 -- Step 0 towards uniqueness for a general equivalence: dependent
 -- precomposition with a half-adjoint equivalence has a pointwise
 -- two-sided inverse (no funext).  Contractibility of its fibres, and
--- hence of `Filler` for general l, is NOT derived here.
+-- hence of `Filler` for general l, is derived in
+-- `EchoLiftingUniquenessFunext`, given funext.
 
 module _ {A : Set a} {B : Set b} {l : A → B} (e : IsHAE l)
          {p : Level} (P : B → Set p) where
@@ -188,7 +190,7 @@ module _ {A : Set a} {B : Set b} {l : A → B} (e : IsHAE l)
 -- explicit hypothesis `EquivInd`, never a postulate.  Under it and
 -- funext, `filler-id-contractible` transports to every half-adjoint
 -- equivalence between types in one universe.  The unconditional
--- statement (funext only) is NOT proved here.
+-- statement (funext only) is in `EchoLiftingUniquenessFunext`.
 
 Orthogonal : {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
            → (A → B) → (X → Y) → Set (a ⊔ b ⊔ x ⊔ y)
