@@ -470,6 +470,16 @@ adjunction, and F1 is a lossless writer that does not mention Echo.
 | `EchoImageFactorizationProp`
 | Conditional on a `TruncInterface` that the `--safe` build does not supply;
 the (epi, mono) gate stays `open`.
+
+| `EchoObservationalEquivalence` companion remark ("coarsest equality refined
+by all weakening maps")
+| *Settled 2026-12-25 for the linear/affine instance only*, in
+`EchoObservationalEquivalenceUniversal`: the literal "coarsest" reading is
+refuted (`coarsest-reading-refuted`, by the all-true family); `_≡m_` is the
+finest reflexive relation at linear (`≡m-finest-at-linear`) and the coarsest
+relation at affine (`≡m-coarsest-at-affine`). The abstract
+`DecorationStructure` claim is untouched. Checked as a single module with
+Agda 2.9.0 and stdlib 2.4; `All.agda` not re-run.
 |===
 
 Under PROOF-POLICY §8 the theorems in this section are `ungraded` unless a

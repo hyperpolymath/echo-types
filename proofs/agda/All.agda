@@ -16,6 +16,7 @@ open import EchoLossTaxonomy
 open import EchoResidueTaxonomy
 open import EchoDecorationStructure
 open import EchoObservationalEquivalence
+import EchoObservationalEquivalenceUniversal  -- linear/affine universal-property remark: coarsest reading refuted; per-mode extremality
 open import AntiEcho
 open import EchoKernel
 open import EchoCharacteristic
