@@ -39,7 +39,7 @@ open import EchoLiftingUniqueness       using (Square; top; bottom; commutes;
 open import Level                using (Level)
 open import Data.Product.Base    using (Σ; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality
-                                 using (_≡_; refl; cong; trans; sym)
+                                 using (_≡_; refl; cong; trans; sym; subst)
 
 -- Every fibre is a proposition.
 PropFibres : ∀ {ℓ} {X Y : Set ℓ} → (X → Y) → Set ℓ
@@ -202,3 +202,26 @@ module _ {ℓ : Level} (T : TruncInterface ℓ) (ext : Funext ℓ ℓ)
     → (s : Square l prop-factor-right) → isContr (Filler s)
   image-right-orthogonal surj s =
     SurjEmbContr.surj-emb-orthogonal T ext surj (right-prop-fibres T f) s
+
+------------------------------------------------------------------------
+-- Converse, left class: a map that lifts against every map with
+-- propositional fibres has merely inhabited fibres.  Only existence
+-- of fillers is used; no funext.
+
+module _ {ℓ : Level} (T : TruncInterface ℓ) {A B : Set ℓ} (l : A → B) where
+  open TruncInterface T
+  open ImageProp T l
+
+  lifts-against-prop-fibres⇒mere-surjective :
+    ({X Y : Set ℓ} {r : X → Y} → PropFibres r
+       → (s : Square l r) → Filler s)
+    → ∀ w → Trunc (Echo l w)
+  lifts-against-prop-fibres⇒mere-surjective lift w =
+    subst (λ v → Trunc (Echo l v)) (proj₁ (proj₂ (proj₂ t)) w)
+          (proj₂ (proj₁ t w))
+    where
+    sq : Square l prop-factor-right
+    sq = record { top = prop-factor-left ; bottom = λ v → v
+                ; commutes = λ _ → refl }
+    t : Filler sq
+    t = lift (right-prop-fibres T l) sq
