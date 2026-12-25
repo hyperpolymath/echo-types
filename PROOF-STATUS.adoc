@@ -452,8 +452,9 @@ landed, not a full orthogonal factorisation system in the usual sense.
 
 | `EchoLiftingUniqueness` (`filler-id-contractible`)
 | Unique fillers (contractible filler type, with coherence) only for an
-identity left leg against any right map, given funext as an argument.
-The case of an arbitrary equivalence on the left is not proved, so the
+identity left leg against any right map, given funext as an argument. A
+coherent filler exists for any half-adjoint equivalence (`filler-hae`).
+Uniqueness for an arbitrary equivalence on the left is not proved, so the
 echo factorisation is still not shown orthogonal. The system in view is
 the trivial (equivalences, all maps) one.
 

@@ -16,7 +16,9 @@
 --   * Proved here: `filler-id-contractible`.  For l = id and r
 --     arbitrary, every square has exactly one filler (contractible
 --     filler type), given funext.
---   * NOT proved here: the same for an arbitrary equivalence l.  That
+--   * Also proved: `filler-hae`, a coherent filler for any half-adjoint
+--     equivalence l (existence only, no funext needed).
+--   * NOT proved here: uniqueness for an arbitrary equivalence l.  That
 --     needs transport of the filler type along half-adjoint
 --     equivalence data and is left open.
 --   * Reading for the echo factorisation: the left leg
@@ -103,3 +105,36 @@ module _ {A : Set a} {X : Set x} {Y : Set y} {r : X → Y}
   filler-id-contractible ext =
     filler-id-centre ,
     λ t → cong from-pts (ext (λ z → pt-contr z (to-pts t z)))
+
+------------------------------------------------------------------------
+-- Arbitrary half-adjoint equivalence on the left: a COHERENT filler
+-- exists (no funext).  Its uniqueness is not proved here.
+
+record IsHAE {A : Set a} {B : Set b} (l : A → B) : Set (a ⊔ b) where
+  field
+    inv : B → A
+    η   : ∀ z → inv (l z) ≡ z
+    ε   : ∀ w → l (inv w) ≡ w
+    τ   : ∀ z → cong l (η z) ≡ ε (l z)
+
+module _ {A : Set a} {B : Set b} {X : Set x} {Y : Set y}
+         {l : A → B} {r : X → Y} (e : IsHAE l) (s : Square l r) where
+  open IsHAE e
+
+  private
+    nat : ∀ {z′ z} (p : z′ ≡ z)
+        → trans (cong r (cong (top s) p)) (commutes s z)
+        ≡ trans (commutes s z′) (cong (bottom s) (cong l p))
+    nat {z′} refl = unit (commutes s z′)
+      where
+      unit : ∀ {ℓ} {T : Set ℓ} {u v : T} (q : u ≡ v) → q ≡ trans q refl
+      unit refl = refl
+
+  filler-hae : Filler s
+  filler-hae =
+      (λ w → top s (inv w))
+    , (λ z → cong (top s) (η z))
+    , (λ w → trans (commutes s (inv w)) (cong (bottom s) (ε w)))
+    , (λ z → trans (nat (η z))
+                   (cong (λ q → trans (commutes s (inv (l z)))
+                                      (cong (bottom s) q)) (τ z)))
