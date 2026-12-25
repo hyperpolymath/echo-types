@@ -427,11 +427,19 @@ costs exactly T.
 
 | `EchoDeniability.partial-deniable-restricted`
 | Restates its hypothesis (`IsConstantOpener d` is the goal). No exactness or
-minimality of the constant-opener class is proved.
+minimality of the constant-opener class is proved; `IsConstantOpener d` unfolds
+to the deniability condition, so such a statement would be an unfolding.
+*Added 2026-12-25* in `EchoDeniabilityExact` (two-point model only): a producer
+is deniable exactly when it sends both histories to one residue
+(`deniable⇔collapses`); an opener is constant exactly when every producer is
+deniable against it (`constant⇔universal`).
 
 | `Echo.Separation.NotResourceInstance.measure-not-injective`
 | Conditional: a measure that already agrees on two distinct echoes
-identifies them. It does not show every measure is lossy.
+identifies them. It does not show every measure is lossy. *Added
+2026-12-25* in `Echo.Separation.MeasureLossyRefuted`: "every measure is lossy"
+is refuted (`not-every-measure-lossy`, by the identity measure); every measure
+into a target with at most one element is lossy (`prop-measure-lossy`).
 
 | `EchoAbstractionBarrier`
 | Shows affine consumers are blind and `proj₁` is not. There is no enforced
@@ -450,34 +458,36 @@ about all LL encodings (the identity encoding keeps no-section).
 that one leg is an equivalence. "F5 full pass" means the three slices
 landed, not a full orthogonal factorisation system in the usual sense.
 
-| `EchoLiftingUniqueness` (`filler-id-contractible`)
-| Unique fillers (contractible filler type, with coherence) only for an
-identity left leg against any right map, given funext as an argument. A
-coherent filler exists for any half-adjoint equivalence (`filler-hae`).
-Uniqueness for an arbitrary equivalence (`filler-contractible-from-equiv-ind`,
-`echo-left-orthogonal-from-equiv-ind`) is conditional on equivalence induction
-(univalence) and function extensionality, both explicit arguments, and only
-for types in one universe. The unconditional statement is open, so the
-echo factorisation is not shown orthogonal outright. The system in view is
-the trivial (equivalences, all maps) one.
+| `EchoLiftingUniqueness`, `EchoLiftingUniquenessFunext`
+| The (equivalences, all maps) system. Every square with a half-adjoint
+equivalence on the left and any map on the right has a contractible type of
+fillers (`filler-hae-contractible`, `hae-orthogonal`), given `StrongFunext`
+as an explicit argument; `funext→strong` derives that from pointwise function
+extensionality at all levels. `filler-contractible-from-equiv-ind`
+is the same statement from equivalence induction and is kept only as an
+alternative route. This system exists for any types and says nothing
+particular about echoes; `echo-left-orthogonal` only records that
+`encode f` is an equivalence.
 
-| `EchoLiftingSurjEmb` (`surj-emb-filler`, `surj-emb-diagonal-unique`)
-| Conditional on a `TruncInterface` argument, one universe. Proves that a
-filler exists (with coherence) and that the diagonal of any filler is
-pointwise unique, for merely surjective left maps against maps with
-propositional fibres, and for both legs of the truncated image
-factorisation. Given function extensionality as an explicit argument, the
-whole filler type is contractible (`surj-emb-orthogonal`,
-`image-left-orthogonal`, `image-right-orthogonal`).
-Also proved, without funext: a map that lifts against every map with
-propositional fibres has merely inhabited fibres, and a map against which
-every map with merely inhabited fibres lifts has propositional fibres. So,
-for (merely inhabited fibres, propositional fibres) in one universe and under
-the truncation interface: factorisation (already in
-`EchoImageFactorizationProp`), unique lifting, and mutual determination of
-the classes are proved. Not proved: closure of the classes under composition,
-and no packaged orthogonal-factorisation-system record. The `--safe` build
-still supplies no truncation.
+| `EchoLiftingSurjEmb`, `EchoImageOrthogonalSystem` (`image-ofs`)
+| The (merely inhabited fibres, propositional fibres) system, as one record
+`OrthogonalFactorisationSystem`. Proved: every map factors; left maps lift
+uniquely against right maps (contractible fillers); each class is determined
+by lifting against the other; both classes contain the half-adjoint
+equivalences and are closed under composition; left and right cancellation;
+two factorisations of one map are joined by a half-adjoint equivalence
+compatible with both legs, and that compatible map is unique. Conditions: a
+`TruncInterface` argument (the `--safe` build supplies no truncation, so the
+(epi, mono) gate stays `open`), function extensionality as an explicit
+argument (used only for contractibility), and all types in one universe.
+Not proved: that being a half-adjoint equivalence is a proposition; closure
+under pullback or retracts; anything across universes.
+
+| `left-fibre↔echo`, `right-fibre↔mere-echo` (`EchoImageOrthogonalSystem`)
+| Under the same `TruncInterface`, no funext. The fibre of the right leg over
+`y` is `Trunc (Echo f y)`; the fibre of the left leg over an image point
+above `y` is `Echo f y`. So the image keeps "at least one echo" and the left
+leg forgets exactly the choice of echo.
 
 | `EchoVariance`, `EchoGradedComonadF1` (Smoke comments)
 | The maps do not supply a graded monad, the fibre round trips are not an
@@ -489,6 +499,15 @@ adjunction, and F1 is a lossless writer that does not mention Echo.
 | `EchoImageFactorizationProp`
 | Conditional on a `TruncInterface` that the `--safe` build does not supply;
 the (epi, mono) gate stays `open`.
+
+| `EchoObservationalEquivalence` companion remark ("coarsest equality refined
+by all weakening maps")
+| *Open.* `EchoObservationalEquivalenceUniversal` (2026-12-25, linear/affine
+only) refutes one chosen formalisation (`coarsest-reading-refuted`); its
+witness is the all-true family, which the hypotheses do not constrain, so this
+shows only that formalisation is too weak. `≡m-coarsest-at-affine` is immediate
+from `_≡m_ {affine} = ⊤`; `≡m-finest-at-linear` is the least-reflexive-relation
+fact. The intended universal property is neither proved nor refuted.
 |===
 
 Under PROOF-POLICY §8 the theorems in this section are `ungraded` unless a

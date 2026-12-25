@@ -172,6 +172,17 @@ in the Pillar F4 template style.
   extensionality as an explicit argument.
   `proofs/agda/EchoLiftingUniqueness.agda`,
   `proofs/agda/EchoLiftingSurjEmb.agda`.
+* *Image factorisation as an orthogonal system (2026-12-25)* — one
+  record, `OrthogonalFactorisationSystem`, and its instance
+  `image-ofs` for (merely inhabited fibres, propositional fibres):
+  factorisation, unique lifting, closure of both classes, uniqueness
+  of the factorisation. Conditional on the truncation interface and
+  on function extensionality as an explicit argument, in one universe.
+  `left-fibre↔echo`: the fibre of the left leg over an image point
+  above `y` is `Echo f y`.
+  `proofs/agda/EchoImageOrthogonalSystem.agda`. Unique fillers for a
+  half-adjoint equivalence on the left, given funext:
+  `proofs/agda/EchoLiftingUniquenessFunext.agda`.
 * *Generic no-left-inverse theorem* — `no-section-of-collapsing-map`: for ANY
   collapsing map with two distinct elements landing on the same
   image, no left inverse exists. Lifts the previous single-instance
