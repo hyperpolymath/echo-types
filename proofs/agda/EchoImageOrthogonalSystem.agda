@@ -203,3 +203,200 @@ module LeftClass (T : TruncInterface ℓ) where
       where
       push : Echo (λ a → g (f a)) c → Trunc (Echo g c)
       push (a , k) = ∣ f a , k ∣
+
+------------------------------------------------------------------------
+-- Uniqueness of the factorisation
+
+-- The square comparing a factorisation r₁ ∘ l₁ with another r₂ ∘ l₂.
+comparison-square :
+  {A I₁ I₂ Y : Set ℓ} (l₁ : A → I₁) (r₁ : I₁ → Y) (l₂ : A → I₂) (r₂ : I₂ → Y)
+  → (∀ a → r₁ (l₁ a) ≡ r₂ (l₂ a)) → Square l₁ r₂
+comparison-square l₁ r₁ l₂ r₂ agree = record
+  { top = l₂ ; bottom = r₁ ; commutes = λ a → sym (agree a) }
+
+module FactorisationUnique
+  (T : TruncInterface ℓ)
+  {A I₁ I₂ Y : Set ℓ}
+  {l₁ : A → I₁} {r₁ : I₁ → Y} {l₂ : A → I₂} {r₂ : I₂ → Y}
+  (L₁ : LeftClass.MereSurj T l₁) (R₁ : PropFibres r₁)
+  (L₂ : LeftClass.MereSurj T l₂) (R₂ : PropFibres r₂)
+  (agree : ∀ a → r₁ (l₁ a) ≡ r₂ (l₂ a)) where
+
+  sq₁₂ : Square l₁ r₂
+  sq₁₂ = comparison-square l₁ r₁ l₂ r₂ agree
+
+  sq₂₁ : Square l₂ r₁
+  sq₂₁ = comparison-square l₂ r₂ l₁ r₁ (λ a → sym (agree a))
+
+  -- The comparison, with both triangles and their coherence.
+  compare : Filler sq₁₂
+  compare = SurjEmb.surj-emb-filler T L₁ R₂ sq₁₂
+
+  compare-back : Filler sq₂₁
+  compare-back = SurjEmb.surj-emb-filler T L₂ R₁ sq₂₁
+
+  private
+    to   = proj₁ compare
+    from = proj₁ compare-back
+    K₁₂  = proj₁ (proj₂ (proj₂ compare))
+    K₂₁  = proj₁ (proj₂ (proj₂ compare-back))
+
+  -- It has a two-sided inverse.
+  compare-back-compare : ∀ i → from (to i) ≡ i
+  compare-back-compare i =
+    prop-fibres⇒injective R₁ (trans (K₂₁ (to i)) (K₁₂ i))
+
+  compare-compare-back : ∀ j → to (from j) ≡ j
+  compare-compare-back j =
+    prop-fibres⇒injective R₂ (trans (K₁₂ (from j)) (K₂₁ j))
+
+  -- Given funext, the comparison with its compatibility data is unique.
+  compare-unique : Funext ℓ ℓ → isContr (Filler sq₁₂)
+  compare-unique ext = SurjEmbContr.surj-emb-orthogonal T ext L₁ R₂ sq₁₂
+
+------------------------------------------------------------------------
+-- The record
+
+record OrthogonalFactorisationSystem (ℓ : Level) : Set (suc ℓ) where
+  field
+    Left  : {A B : Set ℓ} → (A → B) → Set ℓ
+    Right : {A B : Set ℓ} → (A → B) → Set ℓ
+
+    -- Every map factors as a Left map followed by a Right map.
+    Mid       : {A B : Set ℓ} → (A → B) → Set ℓ
+    left-leg  : {A B : Set ℓ} (f : A → B) → A → Mid f
+    right-leg : {A B : Set ℓ} (f : A → B) → Mid f → B
+    left-leg-Left   : {A B : Set ℓ} (f : A → B) → Left (left-leg f)
+    right-leg-Right : {A B : Set ℓ} (f : A → B) → Right (right-leg f)
+    factors : {A B : Set ℓ} (f : A → B) → ∀ a → right-leg f (left-leg f a) ≡ f a
+
+    -- Left maps lift uniquely against Right maps.
+    orthogonal :
+      {A B X Y : Set ℓ} {l : A → B} {r : X → Y} → Left l → Right r
+      → (s : Square l r) → isContr (Filler s)
+
+    -- Each class is determined by lifting against the other.
+    left-determined :
+      {A B : Set ℓ} {l : A → B}
+      → ({X Y : Set ℓ} {r : X → Y} → Right r → (s : Square l r) → Filler s)
+      → Left l
+    right-determined :
+      {X Y : Set ℓ} {r : X → Y}
+      → ({A B : Set ℓ} {l : A → B} → Left l → (s : Square l r) → Filler s)
+      → Right r
+
+    -- Both classes contain the half-adjoint equivalences.
+    left-hae  : {A B : Set ℓ} {l : A → B} → IsHAE l → Left l
+    right-hae : {A B : Set ℓ} {r : A → B} → IsHAE r → Right r
+
+    -- Both classes are closed under composition.
+    left-∘  : {A B C : Set ℓ} {f : A → B} {g : B → C}
+            → Left f → Left g → Left (λ a → g (f a))
+    right-∘ : {A B C : Set ℓ} {f : A → B} {g : B → C}
+            → Right f → Right g → Right (λ a → g (f a))
+
+    -- Cancellation.
+    left-cancel  : {A B C : Set ℓ} {f : A → B} {g : B → C}
+                 → Left (λ a → g (f a)) → Left f → Left g
+    right-cancel : {A B C : Set ℓ} {f : A → B} {g : B → C}
+                 → Right (λ a → g (f a)) → Right g → Right f
+
+    -- Two factorisations of one map are joined by a map compatible
+    -- with both legs that has a two-sided inverse.  (That this map,
+    -- with its compatibility data, is unique is `orthogonal`.)
+    factor-unique :
+      {A I₁ I₂ Y : Set ℓ}
+      {l₁ : A → I₁} {r₁ : I₁ → Y} {l₂ : A → I₂} {r₂ : I₂ → Y}
+      → Left l₁ → Right r₁ → Left l₂ → Right r₂
+      → (agree : ∀ a → r₁ (l₁ a) ≡ r₂ (l₂ a))
+      → Σ (Filler (comparison-square l₁ r₁ l₂ r₂ agree)) λ t →
+        Σ (I₂ → I₁) λ back →
+          (∀ i → back (proj₁ t i) ≡ i) × (∀ j → proj₁ t (back j) ≡ j)
+
+------------------------------------------------------------------------
+-- The instance: (merely inhabited fibres, propositional fibres)
+
+image-ofs : TruncInterface ℓ → Funext ℓ ℓ → OrthogonalFactorisationSystem ℓ
+image-ofs T ext = record
+  { Left  = MereSurj
+  ; Right = PropFibres
+  ; Mid       = λ f → ImageProp.Image-prop T f
+  ; left-leg  = λ f → ImageProp.prop-factor-left T f
+  ; right-leg = λ f → ImageProp.prop-factor-right T f
+  ; left-leg-Left   = λ f → ImageProp.prop-factor-left-mere-surjective T f
+  ; right-leg-Right = λ f → right-prop-fibres T f
+  ; factors = λ f → ImageProp.prop-factor-commutes T f
+  ; orthogonal = λ L R s → SurjEmbContr.surj-emb-orthogonal T ext L R s
+  ; left-determined  = λ {_} {_} {l} lift →
+      lifts-against-prop-fibres⇒mere-surjective T l lift
+  ; right-determined = λ {_} {_} {r} lift →
+      mere-surjections-lift⇒prop-fibres T r lift
+  ; left-hae  = hae⇒mere-surj
+  ; right-hae = hae⇒prop-fibres
+  ; left-∘  = mere-surj-∘
+  ; right-∘ = prop-fibres-∘
+  ; left-cancel  = λ gf _ → mere-surj-cancel gf
+  ; right-cancel = prop-fibres-cancel
+  ; factor-unique = λ L₁ R₁ L₂ R₂ agree →
+      let module U = FactorisationUnique T L₁ R₁ L₂ R₂ agree in
+      U.compare , proj₁ U.compare-back
+      , U.compare-back-compare , U.compare-compare-back
+  }
+  where open LeftClass T
+
+------------------------------------------------------------------------
+-- What this says about echoes
+
+module _ (T : TruncInterface ℓ) {A B : Set ℓ} (f : A → B) where
+  open TruncInterface T
+  open ImageProp T f
+
+  -- Over y, the image holds exactly "y has at least one echo".
+  right-fibre↔mere-echo : ∀ y → Echo prop-factor-right y ↔ Trunc (Echo f y)
+  right-fibre↔mere-echo y = mk↔ₛ′ to from (λ _ → refl) from-to
+    where
+    to : Echo prop-factor-right y → Trunc (Echo f y)
+    to ((_ , t) , refl) = t
+
+    from : Trunc (Echo f y) → Echo prop-factor-right y
+    from t = (y , t) , refl
+
+    from-to : ∀ p → from (to p) ≡ p
+    from-to ((_ , _) , refl) = refl
+
+  -- The left leg forgets exactly the choice of echo: its fibre over an
+  -- image point above y is `Echo f y`.
+  left-fibre↔echo :
+    ∀ y (t : Trunc (Echo f y)) → Echo prop-factor-left (y , t) ↔ Echo f y
+  left-fibre↔echo y t = mk↔ₛ′ to from to-from from-to
+    where
+    to : Echo prop-factor-left (y , t) → Echo f y
+    to (a , p) = a , cong proj₁ p
+
+    lift : ∀ {a y′} (q : f a ≡ y′) (t′ : Trunc (Echo f y′))
+         → prop-factor-left a ≡ (y′ , t′)
+    lift {a} refl t′ = cong (f a ,_) (is-prop ∣ echo-intro f a ∣ t′)
+
+    from : Echo f y → Echo prop-factor-left (y , t)
+    from (a , q) = a , lift q t
+
+    proj-lift : ∀ {a y′} (q : f a ≡ y′) (t′ : Trunc (Echo f y′))
+              → cong proj₁ (lift q t′) ≡ q
+    proj-lift {a} refl t′ = flat (is-prop ∣ echo-intro f a ∣ t′)
+      where
+      flat : ∀ {u u′ : Trunc (Echo f (f a))} (e : u ≡ u′)
+           → cong proj₁ (cong (f a ,_) e) ≡ refl
+      flat refl = refl
+
+    to-from : ∀ e → to (from e) ≡ e
+    to-from (a , q) = cong (a ,_) (proj-lift q t)
+
+    lift-proj : ∀ {a} {z : Image-prop} (p : prop-factor-left a ≡ z)
+              → lift (cong proj₁ p) (proj₂ z) ≡ p
+    lift-proj {a} refl =
+      cong (cong (f a ,_))
+           (prop⇒paths-unique is-prop
+              (is-prop ∣ echo-intro f a ∣ ∣ echo-intro f a ∣) refl)
+
+    from-to : ∀ e → from (to e) ≡ e
+    from-to (a , p) = cong (a ,_) (lift-proj p)
