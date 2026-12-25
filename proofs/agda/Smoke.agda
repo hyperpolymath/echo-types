@@ -259,6 +259,47 @@ open import EchoImageFactorizationProp using
   ; module ImageProp
   )
 
+-- EchoLiftingUniqueness / EchoLiftingUniquenessFunext — the lifting
+-- problem, the filler type, and unique fillers for a half-adjoint
+-- equivalence on the left.  Conditional on `StrongFunext`, an explicit
+-- argument.
+open import EchoLiftingUniqueness using
+  ( Square
+  ; Filler
+  ; Orthogonal
+  ; filler-id-contractible
+  ; filler-hae
+  )
+open import EchoLiftingUniquenessFunext using
+  ( StrongFunext
+  ; hae-orthogonal
+  ; qinv→hae
+  ; funext→strong
+  )
+
+-- EchoLiftingSurjEmb / EchoImageOrthogonalSystem — (merely inhabited
+-- fibres, propositional fibres) as one `OrthogonalFactorisationSystem`.
+-- Conditional on a `TruncInterface` (not supplied by the --safe build)
+-- and on funext as an explicit argument, in one universe.  The two
+-- fibre theorems need no funext: over an image point above y the left
+-- leg's fibre is `Echo f y`.
+open import EchoLiftingSurjEmb using
+  ( PropFibres
+  ; module SurjEmb
+  ; module SurjEmbContr
+  ; lifts-against-prop-fibres⇒mere-surjective
+  ; mere-surjections-lift⇒prop-fibres
+  )
+open import EchoImageOrthogonalSystem using
+  ( OrthogonalFactorisationSystem
+  ; image-ofs
+  ; module FactorisationUnique
+  ; prop-fibres-∘
+  ; prop-fibres-cancel
+  ; left-fibre↔echo
+  ; right-fibre↔mere-echo
+  )
+
 -- EchoLossTaxonomy — function-side classification of `f : A → B`
 -- by echo shape. Four cases: EQUIV (centre + projection unique),
 -- INJ (projection unique, re-export), SURJ (every fibre inhabited,
