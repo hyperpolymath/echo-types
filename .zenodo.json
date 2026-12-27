@@ -1,7 +1,7 @@
 {
-  "title": "echo-types: a definitionally-grounded, loss-graded reindexing modality (Agda)",
+  "title": "echo-types: dependent fibres and indexed structured-loss models (Agda)",
   "upload_type": "software",
-  "description": "Constructive Agda formalisation of fibre-based \"structured loss\" types. Defines Echo f y := Σ (x : A) , (f x ≡ y), shows it is definitionally the homotopy fibre (echo↔fib), and develops a loss-graded reindexing modality on top with a pointwise (funext-relative) mediator property, a separating model, and a carrier-parametric abstraction over a fixed grade poset. Under --safe --without-K throughout with zero postulates and a falsifiable retraction discipline.",
+  "description": "Constructive Agda formalisation of fibre-based \"structured loss\" types. Defines Echo as the standard dependent fibre and develops a preorder-indexed diagram with a pointwise mediator property, conditional function-level results, and scoped counterexamples for selected lossy encodings. The ordinary proof roots use --safe --without-K --cubical-compatible. The interface-based image factorisation takes an explicit TruncInterface; a separate full-Cubical presentation constructs propositional truncation under --safe --cubical. See docs/foundation.adoc for verification scope. Novelty and priority are unresolved.",
   "creators": [
     {
       "name": "Jewell, Jonathan",
@@ -10,10 +10,10 @@
   ],
   "keywords": [
     "agda",
-    "graded modality",
+    "indexed family",
     "homotopy fibre",
     "structured loss",
-    "reindexing modality",
+    "reindexing",
     "formal methods",
     "mechanised metatheory",
     "echo types"

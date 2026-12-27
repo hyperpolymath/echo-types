@@ -7,6 +7,19 @@ Changelog].
 
 === [Unreleased]
 
+==== v1.0 recovery candidate
+
+* Added `Echo.V1` and query recovery, observer-policy and joint-view
+  factorisation theorems, with a tight finite label example.
+* Connected the two fibre presentations, proved contractibility for the
+  total-space map and added the set-codomain converse for identity warrants.
+* Changed the historical image demo to accept an explicit truncation
+  interface. See link:docs/releases/v1.0.adoc[migration and compatibility].
+* Added external-package, full-Cubical fibre and four expected-failure
+  checks. Restored classification for both two-mode and deniability results.
+* Preserved the unreleased Proven caller as a template pending an upstream
+  release pin. The existing estate CI gate and local proof jobs stay active.
+
 ==== Added (2026-12-25)
 
 * `+EchoResidueTypestate+`: a typing discipline for named residue cells, the

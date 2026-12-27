@@ -191,32 +191,35 @@ kernel** — the boundary is real and lives outside this core.
 | Does **not** `import Echo`; a parallel stdlib-only approximation
   module. Listed so the DAG audit is complete.
 
-| *Exploratory (not in `All.agda`)*
-| `EchoDecorationBridge`, `EchoImageFactorizationPropPostulated`,
-  `EchoImageFactorizationPropCubical`
-| Deliberately omitted from `proofs/agda/All.agda` so the verified
-  suite is unaffected. `EchoDecorationBridge` re-issues
-  `EchoIntegration`'s integration claim through a `DecorationFit`
-  record; exploratory per `roadmap.adoc` § R5 and
-  `docs/echo-types/explorations/decoration-bridge/README.adoc`.
-  `EchoImageFactorizationPropPostulated` is the postulated-
-  truncation-interface consumer for `EchoImageFactorizationProp`
-  (flag profile `--without-K` only, no `--safe`, because
-  `postulate` is forbidden under `--safe`) — demonstrates the
-  parametric `TruncInterface` slot is plug-in-usable; the
-  postulates assert the standard (-1)-truncation laws without
-  proving them.  `EchoImageFactorizationPropCubical` is the REAL
-  (`--cubical --safe`, zero-postulate) counterpart: it CONSTRUCTS
-  `∥_∥` as a higher inductive type, realises the same four
-  `TruncInterface` obligations as theorems (`is-prop-∥∥` from
-  `squash`; `rec-∥∥` via the path recursor), and re-proves the
-  (epi, mono) factorisation — discharging the truncation axiom the
-  postulated module only assumes.  It is a `--cubical` flag island
-  because Agda forbids a `--cubical` module importing the `--safe
-  --without-K` `Echo` cone, so it restates the minimal interface +
-  `Echo` locally.  All three modules listed here to satisfy the
-  classification-drift lint (`scripts/kernel-guard.sh` Check B);
-  none is kernel, none load-bearing, all subject to abandonment.
+| *Recovery and observation* +
+(derived, outside the kernel)
+| `EchoDeniabilityExact`, `EchoObservationalEquivalenceUniversal`,
+  `Echo.Recovery`, `Echo.RecoveryExamples`, `Echo.V1`
+| Deniability is equivalent to collapse and constant opening to universal
+  deniability in the two-point example. The linear/affine counterexample
+  refutes the coarsest reading for reflexive families respected by
+  weakening. The per-mode bounds leave the general question open.
+  Recovery orders joint views by factorisation, with an explicit observer
+  policy and a finite bound for distinguishable answers in one fibre.
+
+| *Family and truncation consumers* +
+(ordinary profile)
+| `Echo.Unsectioned`, `Echo.UnsectionedSlice2`, `Echo.Warrant`,
+  `EchoImageFactorizationPropPostulated`
+| The family uses its own equality and dependent pair. The bridge
+  converts fibre witnesses both ways and contracts the fibres of the
+  total-space map. The identity-warrant converse assumes a set-valued
+  codomain. The historically named image demo now requires an explicit
+  `TruncInterface` and enters the aggregate without global axioms.
+
+| *Separate entrypoints*
+| `EchoDecorationBridge`, `EchoImageFactorizationPropCubical`,
+  `Echo.CubicalHFibre`
+| The exploratory decoration bridge packages the integration claim via
+  `DecorationFit`. In the separate full-Cubical profile, the image
+  construction realises truncation by a higher inductive type and the
+  homotopy-fibre example uses Path. Neither provides an automatic
+  interface instance for the ordinary aggregate.
 
 | *Foundation contract surface* +
 (dotted `Echo.*` namespace; curated public interface)

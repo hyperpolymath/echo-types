@@ -18,8 +18,10 @@ abstract: >
   preorder-indexed diagram with a pointwise mediator property,
   conditional function-level results, and scoped counterexamples
   for selected lossy encodings. The ordinary checked roots use
-  --safe --without-K; separate Cubical and postulated presentations
-  have distinct trust boundaries. Novelty and priority are unresolved.
+  --safe --without-K --cubical-compatible. The interface-based image
+  factorisation takes an explicit TruncInterface. A separate full-Cubical
+  presentation constructs propositional truncation under --safe --cubical.
+  Novelty and priority are unresolved.
   See docs/foundation.adoc for dated coverage and verification limits.
 keywords:
   - agda

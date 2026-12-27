@@ -1,7 +1,8 @@
-{-# OPTIONS --safe --without-K --cubical=full #-}
+{-# OPTIONS --safe --without-K --cubical #-}
 -- SPDX-License-Identifier: MPL-2.0
 -- SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
--- Lane: full cubical (Path/hcomp used; Glue/univalence not invoked). Receipt: agda --safe --without-K --cubical=full -W error
+-- Lane: full cubical (Path/hcomp used; Glue/univalence not invoked).
+-- Agda 2.7.0.1 selects this lane with --cubical.
 -- Rung 7, genuine cubical instance (17/12/2026): homotopy fibre
 -- with cubical Path receipts.  Separate module because Path is
 -- not available under --cubical-compatible; that boundary is the
@@ -35,7 +36,7 @@ HFibre : ∀ {A B : Set} → (A → B) → B → Set
 HFibre {A} f y = Σ A λ x → f x ≡ y
 
 -- Pinned receipt transport along a path in the base: point fixed,
--- path component composed by transp along the line.
+-- path component composed by hcomp along the line.
 h-transport :
   ∀ {A B : Set} {f : A → B} {y y' : B} →
   y ≡ y' → HFibre f y → HFibre f y'

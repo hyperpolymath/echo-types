@@ -25,7 +25,7 @@
     :proof-policy "https://github.com/metadatastician/standards/blob/ba640e9a57f22608710ffecdca282074eac55a0b/3-practice/PROOF-POLICY.adoc")
   (agentic
     :scope "Local repository changes authorized by the current task."
-    :proof-profile "--safe --without-K --cubical-compatible for ordinary roots; separate full-Cubical and quarantined postulated roots."
+    :proof-profile "Ordinary roots use --safe --without-K --cubical-compatible and take TruncInterface as an explicit argument for image factorisation. Hosted CI invokes the truncation construction and CubicalHFibre as separate full-Cubical roots."
     :external-mutations "Require explicit user authorization; declarations grant no publication authority."
     :ordinal-work "Excluded: the ordinal-notation lane is maintained in its own repository.")
   (anchor :date "2026-11-06"

@@ -27,6 +27,18 @@ mathematical qualifications above. It is a repair-head receipt, not a claim
 that every later head or main deployment has passed.
 ====
 
+[NOTE]
+====
+*Current proof wiring.* Issue #382 replaces the four truncation postulates
+described in this snapshot with a caller-supplied `TruncInterface`. The
+historical `EchoImageFactorizationPropPostulated` module and both unsectioned
+echo modules are now imported by `All.agda`, with selected results pinned
+by `Smoke.agda`. The hosted Cubical job invokes the higher-inductive
+truncation construction and `Echo.CubicalHFibre` as separate roots. A
+hosted receipt for this revision is pending. See
+link:PROOF-STATUS.adoc[the current proof status].
+====
+
 _the No-Bullshit file: what we affirm was true and checkable at this moment_
 
 [NOTE]

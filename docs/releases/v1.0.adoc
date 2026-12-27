@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Echo Types v1.0 recovery contract
+:toc:
+
+== What a client can rely on
+
+The candidate keeps the package name `echo-types`. Import
+link:../../proofs/agda/Echo/V1.agda[Echo.V1] for the versioned surface.
+The export list, including the fields of the two recovery records, defines
+the API. Removing an export or changing its type incompatibly requires a
+new major version. The existing foundation contract remains in place.
+Research modules outside these contracts can evolve independently.
+
+The fibre is still the standard dependent pair of a source and an equality
+witness. A library version makes no assertion of priority or of a new type
+former. The base fibre and exact recovery are universe polymorphic.
+Query recovery, the policy and the family bridge use small types.
+
+[cols="1,2",options="header"]
+|===
+|Client question |Interface
+|Which source produced this output?
+|`Echo` and `echo-intro`, maps over outputs, commuting squares and the
+two fibre-composition maps with their pointwise inverse laws.
+|Can I reconstruct the source?
+|`ExactRecovery` supplies `recover` and `roundtrip`. Its separation
+theorems and `finite-fibre-bound` restrict possible residues.
+|Can I answer a particular query?
+|`QueryRecovery f r q` supplies `answer : B → R → Q` and
+`correct : ∀ x → answer (f x) (r x) ≡ q x`. The decoder is total.
+Only reached pairs are constrained. Exact recovery answers every query,
+and an identity-query decoder yields exact recovery.
+|Can I expose the pair?
+|`Safe low obs` requires equal observations on sources with equal policy
+values. `SafeSolution` includes the residue alphabet, retention map,
+decoder and safety proof for the joint observation.
+|===
+
+== Why the joint view matters
+
+`Factors strong weak` supplies a total map from strong observations to weak
+ones and proves the equation on sources. The two directions
+`as-factor` and `from-factor` relate this existing preorder to query recovery.
+For fixed output `f`, `least-view` maps every sufficient `(f,r)` to `(f,q)`
+by retaining the output and answering the query. `from-view` projects the
+answer back. `keep-query` attains this least element up to mutual
+factorisation. These statements do not equate decoders or assert
+uniqueness of a representation.
+
+If a safe solution exists, projecting the public output and applying the
+decoder shows that both `f` and `q` respect the policy. Conversely, if
+both respect it, retaining `q` gives a safe solution. See
+`solution→safe` and `safe→solution`. No quotient or choice is required.
+Timing, storage access, executable implementations and adaptive observers
+are outside this equality model.
+
+For `n` sources in one output fibre with pairwise distinguishable query
+answers, `finite-query-bound` proves `n ≤ k` for a residue in `Fin k`.
+In link:../../proofs/agda/Echo/RecoveryExamples.agda[the label example],
+the source is a label in `Fin n` and a private bit. A constant output
+requires all `n` labels as residues. At two labels a single symbol fails,
+the bit cannot be recovered from the label, and revealing it either as
+query or as output breaks safety. If the output already gives the label,
+a singleton residue suffices. This explains why the order on joint views
+alone cannot determine a minimum storage cost.
+
+== Proof boundaries and migration
+
+* link:../../proofs/agda/Echo/Warrant.agda[Echo.Warrant] translates whole
+  fibre witnesses between the library and the self-contained family.
+  A decoder plus a point in a reached joint fibre supplies a warrant.
+  An identity warrant yields contractibility under an explicit set
+  assumption on the codomain. The total-space map has contractible
+  fibres by path induction alone. Equalities of functions and types in
+  Slice 2 still have explicit hypotheses.
+* Users of the historical `EchoImageFactorizationPropPostulated` demo
+  now pass `T : TruncInterface ℓ` before `f` to the module and the two
+  demo theorems. Use the interface projections for the former global
+  operations. There is no default truncation instance. The higher
+  inductive construction and the Path fibre are separate Cubical checks.
+* Follow link:../build.adoc[the pinned build and client instructions].
+  The external link:../../verification/consumer/RecoveryClient.agda[client]
+  declares only `echo-types` and exercises the transitive CNO dependency.
+
+== Release evidence
+
+Require hosted checks on the candidate and verify the merged revision
+before drafting. Inspect the normal and cold roots, external client,
+four source-located negative controls, experimental and narrowing roots,
+both full-Cubical entrypoints, independent rechecks, governance and
+estate status. Record the revision and run links with the draft. A green
+check on an earlier revision is historical evidence only.
+
+The Proven umbrella caller from
+https://github.com/hyperpolymath/echo-types/pull/387[PR 387] still has
+an unreleased placeholder. Its exact template is preserved at
+`.github/proven-caller.yml.in`, alongside the repository's `.proven.toml`.
+Once upstream tags the suite, verify the release SHA, install the pinned
+caller and lock gate, check the manifest waivers before 2027-01-15 and
+confirm the verdict on a PR. The existing CI gate, reusable-workflow
+pins and required checks remain in force. No Proven verdict is claimed.

@@ -51,6 +51,19 @@ jobs:
           agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/AuditSmoke.agda
           agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/characteristic/All.agda
           agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/examples/All.agda
+      - name: Typecheck an external echo-types package client
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d "$RUNNER_TEMP/echo-agda-client.XXXXXXXX")
+          trap 'rm -rf -- "$scratch"' EXIT
+          printf '%s\n' "$PWD/echo-types.agda-lib" > "$scratch/libraries"
+          cat "$AGDA_DIR/libraries" >> "$scratch/libraries"
+          mkdir "$scratch/client"
+          cp verification/consumer/RecoveryClient.agda "$scratch/client/"
+          printf '%s\n' 'depend: echo-types' 'include: .' > "$scratch/client/client.agda-lib"
+          cd "$scratch/client"
+          agda --library-file="$scratch/libraries" --no-default-libraries --safe --without-K --cubical-compatible RecoveryClient.agda
 
   cold-check:
     # A separate runner and no restored interfaces: cached success never
@@ -71,6 +84,8 @@ jobs:
           agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --ignore-interfaces --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/AuditSmoke.agda
           agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --ignore-interfaces --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/characteristic/All.agda
           agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --ignore-interfaces --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/examples/All.agda
+      - name: Require rejection of the unsectioned echo mutants
+        run: bash scripts/check-echo-family-negatives.sh
 
   experimental:
     name: Experimental echo-additive
@@ -115,6 +130,8 @@ jobs:
         run: bash scripts/setup-agda.sh
       - name: Typecheck isolated full-Cubical profile
         run: agda --no-libraries -i "$AGDA_STDLIB" -i "$ABSOLUTE_ZERO_AGDA" --ignore-interfaces --safe --cubical -i proofs/agda proofs/agda/EchoImageFactorizationPropCubical.agda
+      - name: Typecheck the isolated cubical homotopy fibre
+        run: agda --no-libraries --ignore-interfaces --safe --without-K --cubical -i proofs/agda proofs/agda/Echo/CubicalHFibre.agda
 
   # PROOF-POLICY section 2 recheck legs for EchoSearchExample: hand
   # re-proofs in Rocq and in Lean core (no Mathlib). Each fails on any axiom.

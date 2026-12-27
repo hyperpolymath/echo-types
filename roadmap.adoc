@@ -51,6 +51,15 @@ feature, not a defect. Every lane below carries an explicit
 
 toc::[]
 
+== Next release gate
+
+The link:docs/releases/v1.0.adoc[v1.0 candidate] scopes compatibility to
+`Echo.V1`. Require the pinned hosted proof profiles, four rejected mutant
+claims, external client, governance checks, review resolution and a green
+merged revision before preparing the draft. The identity research below
+remains independent of API stability. Revisit the Proven adoption when
+an upstream release can be pinned and before the manifest waivers expire.
+
 == Mission
 
 Establish whether echo types are a genuine type-theoretic concept

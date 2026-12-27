@@ -29,9 +29,13 @@ The ordinary roots use `--safe --without-K --cubical-compatible`. The Cubical ro
 
 `characteristic/N5Falsifier.agda` is imported by `characteristic/All.agda`; there is no current expected-failure gate. Earlier reports of a deliberately broken excluded N5 describe an earlier state.
 
-`tools/check-guardrails.sh` scans beyond the root closures, but explicitly exempts `EchoImageFactorizationPropPostulated`, `EchoImageFactorizationPropCubical`, and `EchoDecorationBridge`. Thus “every module is safe and postulate-free” is false as a repository-wide claim. The exemptions do not all have the same reason: the Cubical file is safe in its own profile; the postulated and exploratory files carry different trust obligations.
+At the audited baseline, `tools/check-guardrails.sh` scanned beyond the root closures and exempted `EchoImageFactorizationPropPostulated`, `EchoImageFactorizationPropCubical`, and `EchoDecorationBridge`. These exemptions describe the baseline guard configuration.
 
-The Cubical file constructs truncation in a separate, self-contained restatement. It does not import the ordinary Echo interface literally. Relating those presentations is a separate boundary obligation.
+== Truncation and proof profiles
+
+The ordinary `EchoImageFactorizationProp` presentation takes an explicit `TruncInterface`. `EchoImageFactorizationPropPostulated` retains its historical module name and replaces its four former postulates with the same explicit parameter. Its results depend on the truncation operations and laws supplied by the caller.
+
+The isolated `EchoImageFactorizationPropCubical` presentation constructs propositional truncation as a higher inductive type under `--safe --cubical`. It uses self-contained definitions. Relating those definitions to the ordinary interface remains a separate boundary obligation. See link:proof-profiles/cubical-island.adoc[the Cubical proof profile].
 
 == Baseline toolchain
 
@@ -39,11 +43,11 @@ The audited baseline CI installs Agda from apt on `ubuntu-latest` and only asser
 
 The audited baseline contains no reproducible flake-style toolchain pin after the Nix-to-Guix removal (#275), and its workflow contains no corresponding check job. Its echo messages refer to absent facilities. Those were stale workflow prose, not evidence of a reproducible toolchain. Baseline library pins live in `.github/workflows/agda.yml`; its Agda executable is apt-selected. Earlier revision-history entries below record historical claims and do not establish the current files or checks.
 
-== Current local workflow changes (2026-11-06 source inspection)
+== Pinned workflow toolchain
 
-The local replacement workflow uses `ubuntu-24.04` and calls `scripts/setup-agda.sh`. That script declares Agda `2.7.0.1`, verifies its Linux x86-64 release archive against SHA256 `975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a`, and verifies standard-library commit `8326c7475af1fa456ca04a0203c168d5d7ff842b` and absolute-zero commit `f486c29903434589117fa0662c6f29b0f17d1d5f`. The executable and library pins now live in that setup script; workflow calls and profiles remain in `.github/workflows/agda.yml`. This is source inspection of the local configuration, not a new successful remote workflow receipt.
+The Agda workflow uses `ubuntu-24.04` and calls `scripts/setup-agda.sh`. The script verifies the Agda `2.7.0.1` Linux x86-64 release archive against SHA-256 `975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a`. It also verifies standard-library commit `8326c7475af1fa456ca04a0203c168d5d7ff842b` and absolute-zero commit `8a3162a24c8524735b464bedb9747517dc8b0467`. Workflow invocations and profiles are specified in `.github/workflows/agda.yml`.
 
-The draft workflow adds `AuditSmoke.agda` to the ordinary checks and separates experimental/narrowing/Cubical work into their own jobs. The baseline seven-root counts above and the completed local compiler receipts remain evidence about their stated checks, not evidence that the changed GitHub configuration has executed successfully.
+The workflow includes `AuditSmoke.agda` in the ordinary checks and runs the experimental, narrowing and Cubical profiles in separate jobs. Each receipt applies to its recorded revision, roots and toolchain.
 
 Current static entrypoints include `sh scripts/check-agda-invocations.sh` and `bun tools/audit-inventory.mjs`. The latter replaces the historical Python inventory command; conversion equivalence is checked separately from proof typechecking. `mise.toml` lists Bun and just; Agda setup is handled by the dedicated script.
 

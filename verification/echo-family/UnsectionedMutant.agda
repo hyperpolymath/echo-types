@@ -14,4 +14,4 @@ open import Echo.Unsectioned
 mutant-decoder :
   Σ (Hand × Attention → Payload Bool)
     (λ decode → ∀ s → decode (viewJ s) ≡ payload s)
-mutant-decoder = (λ _ → absent) , λ s → refl
+mutant-decoder = (λ _ → absent) , λ s → refl  -- expected type error

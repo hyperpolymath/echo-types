@@ -32,6 +32,40 @@ library commits. It does not install Guix or change the system's Agda
 configuration. `just` is optional for the recipes below; its version and
 the Bun version used by the inventory tool are declared in `mise.toml`.
 
+=== Using Echo as a library
+
+Follow the pinned setup above from the Echo checkout. The library
+`echo-types.agda-lib` declares both `standard-library` and `absolute-zero`.
+The setup registers those names in the generated Agda configuration.
+
+From the Echo checkout, run the example below to register its
+`echo-types.agda-lib` in a temporary registry and check a separate
+consumer. The consumer declares `depend: echo-types`, which resolves
+both dependencies through Echo's manifest.
+
+[source,bash]
+----
+(
+  set -eu
+  echo_checkout="$PWD"
+  consumer_dir="$(mktemp -d)"
+  trap 'rm -rf -- "$consumer_dir"' EXIT
+  mkdir "$consumer_dir/agda"
+  cp "$AGDA_DIR/libraries" "$consumer_dir/agda/libraries"
+  export AGDA_DIR="$consumer_dir/agda"
+  printf '%s\n' "$echo_checkout/echo-types.agda-lib" >> "$AGDA_DIR/libraries"
+
+  cd "$consumer_dir"
+  cat > recovery-consumer.agda-lib <<'AGDA_LIB'
+name: recovery-consumer
+depend: echo-types
+include: .
+AGDA_LIB
+  cp "$echo_checkout/verification/consumer/RecoveryClient.agda" .
+  "$AGDA" --safe --without-K --cubical-compatible RecoveryClient.agda
+)
+----
+
 === Guix development shell
 
 The manifest supplies the shell, download, archive, certificate, and static

@@ -31,6 +31,7 @@ toc::[]
 |===
 | `[REAL]`        | Mechanised in Agda `--safe --without-K`, on `origin/main`.
 | `[REAL*]`       | Real but partial / graded — see the linked status.
+| `[CANDIDATE]`   | Implemented for the next version, pending release.
 | `[ROADMAP]`     | Planned/specified, not yet built.
 | `[OPEN]`        | Acknowledged gap; explicitly *not* bridged yet.
 | `[RETRACTED]`   | Claim withdrawn by retraction R-2026-05-18; under a
@@ -389,6 +390,20 @@ PR workflow results are tracked in link:../audit/2026-11-06-repository-readiness
 
 The dependency and assumption classification is in
 link:echo-kernel-note.adoc[the kernel note]. No new guardrail exemption follows.
+
+== Recovery and observation
+
+* `[REAL]` `EchoDeniabilityExact` characterises deniability by collapse
+  and universal deniability by constant opening in the two-point model.
+* `[REAL]` `EchoObservationalEquivalenceUniversal` refutes one coarsest
+  reading for reflexive, weakening-respecting families and proves separate
+  bounds at linear and affine. The general question remains open.
+* `[CANDIDATE]` link:../releases/v1.0.adoc[Echo.V1] exposes the fibre,
+  exact recovery and `Echo.Recovery`. `Echo.RecoveryExamples` exercises
+  the finite bound and both independent safety conditions.
+  `Echo.Warrant` bridges `Echo.Unsectioned` and `Echo.UnsectionedSlice2`
+  to the standard fibre. `Echo.CubicalHFibre` is checked separately.
+  `EchoImageFactorizationPropPostulated` now takes the interface as input.
 
 == Directions
 

@@ -20,12 +20,33 @@ measurements; runtime enforcement and generic tropical coherence remain open.
 [abstract]
 Honest status of the echo-types Agda formalisation: what is *proved*, what is
 *open*, and the build/guardrail invariant. echo-types is a constructive Agda
-development (`--safe --without-K`); the main verified suite (`proofs/agda/All.agda`)
-is *postulate-free*. The one quarantined postulate block outside that suite
-(the `--safe --without-K` shadow of propositional truncation) is enumerated
-below. The ordinal lane, including its order-type *Fidelity* scaffold, moved to
+development (`--safe --without-K`) with a postulate-free main suite
+(`proofs/agda/All.agda`). The ordinal lane, including its order-type
+*Fidelity* scaffold, moved to
 https://github.com/hyperpolymath/ordinal-notation[hyperpolymath/ordinal-notation]
 on 2026-10-20.
+
+== Current proof wiring
+
+* *Propositional image factorisation (echo-types#382).* The historical
+  `EchoImageFactorizationPropPostulated` module takes a caller-supplied
+  `TruncInterface` in place of its four former postulates. It is in the
+  ordinary `All.agda` closure, with both factorisation demos pinned in
+  `Smoke.agda`. The higher-inductive construction remains in
+  `EchoImageFactorizationPropCubical` under full Cubical Agda.
+* *Unsectioned echo family.* `All.agda` imports `Echo.Unsectioned` and
+  `Echo.UnsectionedSlice2`, and `Smoke.agda` pins selected results from
+  both. The hosted cold check requires the mutant decoder and the three
+  Slice 2 controls to fail at their marked proof terms.
+  See link:docs/echo-family.adoc[the family ladder].
+* *Cubical homotopy fibre.* The hosted `cubical` job also invokes
+  `Echo.CubicalHFibre` as a separate root with
+  `--safe --without-K --cubical`. That root defines the path-space fibre
+  and proves that base-path transport preserves its pinned point.
+
+This records the entrypoints and source changes. A hosted receipt for this
+revision is pending. The dated results below continue to describe their
+recorded source revisions.
 
 == Proof Witness Grades (PROOF-POLICY §8)
 
@@ -304,13 +325,12 @@ https://github.com/hyperpolymath/standards/blob/main/3-practice/PROOF-POLICY.ado
 §2.1. The local run below checked these invocations.
 The full-cubical island needs the policy's separately reviewed profile;
 its historical success is not review or a receipt for the default profile.
-The current working-tree entrypoint uses the source's existing separate
+The truncation entrypoint uses the source's separate
 `--safe --cubical` options because it constructs propositional truncation
 as a higher inductive type; profile review remains *OPEN*, and this island
 is not part of the `--without-K` aggregate. A draft review record, awaiting
 the owner's review and sign-off, is
-link:docs/proof-profiles/cubical-island.adoc[`docs/proof-profiles/cubical-island.adoc`]. The postulated shadow remains
-quarantined as documented in `docs/proof-debt.adoc`.
+link:docs/proof-profiles/cubical-island.adoc[`docs/proof-profiles/cubical-island.adoc`].
 
 === Local cold-check record (2026-11-01)
 
@@ -587,13 +607,9 @@ This does not broaden what the test proves.
 * *Bachmann–Howard order-type fidelity* — *OPEN*, now tracked in
   ordinal-notation together with its two quarantined postulates (`denotation`,
   `ordinal-upper-bound`).
-* *`EchoImageFactorizationPropPostulated.agda` — 1 isolated postulate block*
-  (four truncation primitives). Not imported by `All.agda`; tracked as (c) in
-  `docs/proof-debt.adoc`.
-* *(epi, mono) image truncation* — `∥_∥` is *constructed* only in the
-  `--cubical` island `EchoImageFactorizationPropCubical.agda`; under
-  `--safe --without-K` it remains a shadow (it cannot be built within
-  `--safe --without-K` without HITs).
+* *Full-Cubical truncation profile review* — the draft remains open for
+  owner review and sign-off. See
+  link:docs/proof-profiles/cubical-island.adoc[the profile record].
 * *Pillar E paper* (`docs/echo-types/paper.adoc`) — LIVING DRAFT with `[EXPAND]`
   tags (background, related work, evaluation, ordinal consumer-evidence
   appendix gated on the BH milestone, now an ordinal-notation milestone). Not
@@ -601,9 +617,8 @@ This does not broaden what the test proves.
 
 == Discipline
 
-* No `postulate` in load-bearing tracks (the one truncation-shadow block in
-  `EchoImageFactorizationPropPostulated.agda` is the sole, isolated, documented
-  exception).
+* The load-bearing tracks are postulate-free. Truncation assumptions in the
+  ordinary profile are passed as `TruncInterface` arguments.
 * `Smoke.agda` pins selected headline theorems; it is not a coverage
   guarantee for every module. The main `All.agda` closure is distinct
   from the separately invoked cubical and experimental roots. The
