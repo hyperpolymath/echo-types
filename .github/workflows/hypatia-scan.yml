@@ -26,7 +26,7 @@ jobs:
   fleet:
     permissions:
       contents: read
-    uses: hyperpolymath/gitbot-fleet/.github/workflows/fleet-report-back-reusable.yml@8fd4c70c68e7acba95e96f87fd78554f126fdb2e
+    uses: hyperpolymath/gitbot-fleet/.github/workflows/fleet-report-back-reusable.yml@39057b03e4dd0ee382ec0bd4939594e3c4bac6a1
     with:
       enrolment: .gitbot-fleet/enrolment.json
       artifact-name: fleet-report-backs
