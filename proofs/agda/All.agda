@@ -4,6 +4,14 @@
 
 module All where
 
+import Echo.V1
+import Echo.Recovery
+import Echo.RecoveryExamples
+import Echo.Unsectioned
+import Echo.UnsectionedSlice2
+import Echo.Warrant
+import EchoImageFactorizationPropPostulated
+
 open import Echo
 open import EchoDisplayed
 open import EchoTotalCompletion

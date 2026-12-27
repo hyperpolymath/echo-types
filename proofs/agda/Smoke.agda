@@ -8,6 +8,29 @@
 
 module Smoke where
 
+-- The recovery API and the explicitly separate family bridge.
+import Echo.V1 as Recovery using
+  ( Echo; echo-intro; MapOver; map-over; map-over-id; map-over-comp; map-square
+  ; Echo-comp-iso-to; Echo-comp-iso-from; Echo-comp-iso-from-to; Echo-comp-iso-to-from
+  ; ExactRecovery; recovery-separates; recovery-forbids-residue-collision
+  ; finite-fibre-bound; Factors; view; QueryRecovery; as-factor; from-factor
+  ; exact→query; identity→exact; query-separates; keep-query; least-view
+  ; from-view; Safe; SafeSolution; safe-required; safe-canonical
+  ; solution→safe; safe→solution; finite-query-bound )
+import Echo.RecoveryExamples as RecoveryExamples using
+  ( module Labels; one-symbol-impossible; no-exact; unsafe-query; unsafe-output; reuse-output )
+import Echo.Unsectioned as Family using
+  ( no-decoder; no-recovery; Warrant; warrant-from-decode; partial-section-projects )
+import Echo.UnsectionedSlice2 as Slice2 using
+  ( prop-fibre→warrant; contr-fibre→warrant; warrant-id-agree
+  ; total-qinv; total-functions-equal; total-types-equal; h-no-decoder )
+import Echo.Warrant as WarrantBridge using
+  ( to-family; from-family; from-to-family; to-from-family
+  ; recovery→warrant; identity-warrant→contr; total-isEquiv )
+import EchoImageFactorizationPropPostulated as TruncConsumer using
+  ( module ImagePropPostulated
+  ; prop-factor-right-injective-demo; prop-factor-left-mere-surjective-demo )
+
 -- Pin the audit's named public results as well as compiling their modules.
 import EchoSourcePreserving as SourcePreserving using
   ( source-preserving-implies-identity
@@ -245,15 +268,9 @@ open import EchoImageFactorization using
 
 -- EchoImageFactorizationProp — (epi, mono) image factorisation
 -- module-parameterised in a propositional-truncation interface
--- (`TruncInterface`).  Conditional: nothing in the --safe build supplies
--- a `TruncInterface` (only the quarantined postulated shadow or the
--- cubical island does), so the (epi, mono) gate stays OPEN in
--- PROOF-STATUS.  Takes ∥_∥ as an explicit module parameter
--- (mirroring the funext-as-module-parameter discipline of
--- `EchoOFSUnivF5`), then ships the (-1)-truncated image + its
--- monic right leg + its mere-surjective left leg.  Zero postulates
--- in THIS module; the truncation interface is supplied by the
--- consumer.
+-- (`TruncInterface`). The historical demo now takes that interface
+-- explicitly too. The independent full-Cubical construction is checked
+-- separately and supplies no implicit instance to this profile.
 open import EchoImageFactorizationProp using
   ( TruncInterface
   ; module ImageProp

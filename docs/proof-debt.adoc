@@ -16,8 +16,15 @@ and realises the four `+TruncInterface+` obligations as theorems
 the inductive `+_≡_+`; `+rec-∥∥+` via the path recursor, its boundary
 closing by the cubical endpoint rule), then re-proves
 `+prop-factor-right-injective+` (mono) and
-`+prop-factor-left-mere-surjective+` (epi). This realises the axiom the
-`+--without-K+` demo under (c) only assumes — see (c).
+`+prop-factor-left-mere-surjective+` (epi). The Cubical lane uses its
+own definitions of the interface and factorisation.
+* *Default-profile truncation consumer (echo-types#382).* The compatibility
+module `+proofs/agda/EchoImageFactorizationPropPostulated.agda+` replaces
+its four former postulates with an explicit `+TruncInterface ℓ+` parameter.
+The module has the default
+`+--safe --without-K --cubical-compatible+` options. Both factorisation
+demos apply the theorems from `+EchoImageFactorizationProp.agda+`.
+The repository guardrail checks the compatibility module.
 * *Bachmann–Howard target structure (`+BHNotation+` + its
 well-foundedness)* — *moved out of this repository* (2026-10-20,
 echo-types#349) to
@@ -42,30 +49,7 @@ remains OPEN — see (d).
 
 === (c) Necessary axiom
 
-* `+proofs/agda/EchoImageFactorizationPropPostulated.agda:102+` —
-top-level `+postulate+` introducing four propositional-truncation
-primitives (`+Trunc-pos+`, `+∣_∣-pos+`, `+is-prop-pos+`, `+rec-pos+`)
-** *Justification*: propositional truncation `+∥_∥+` cannot be
-constructed in plain `+--safe --without-K+` Agda without HITs / Cubical.
-The four postulates encode the standard `+TruncInterface ℓ+` record
-(existence + propositionality + propositional-recursion + introduction).
-The construction is *exploratory* — the base module
-`+EchoImageFactorizationProp.agda+` remains `+--safe   --without-K+`
-with zero postulates; `+…Postulated+` exists solely to demonstrate the
-interface concretely.
-** *Citation*: see `+docs/echo-types/echo-kernel-note.adoc+` (Tier-2
-classification — "`Exploratory / postulated`"); HoTT Book §3.7
-(propositional truncation); agda-stdlib does not currently expose this
-in `+--safe --without-K+`.
-** *Guardrail status*: explicitly allow-listed in
-`+tools/check-guardrails.sh+` and in the inline `+hypatia: allow+`
-pragma at the head of the module.
-** *Realised (2026-06-15)*: the same four obligations are CONSTRUCTED
-(zero postulates) in the `+--cubical+` lane by
-`+EchoImageFactorizationPropCubical.agda+` — see (a). The postulates
-here are therefore the `+--safe --without-K+`-profile shadow of a
-now-constructed object, not an irreducible axiom; they remain only
-because `+∥_∥+` cannot be built WITHIN `+--safe --without-K+` itself.
+* (none)
 
 === (d) DEBT — actively to be closed
 
@@ -78,17 +62,13 @@ the ordinal lane (`+D-2026-06-21+`). They now live in
 https://github.com/hyperpolymath/ordinal-notation[hyperpolymath/ordinal-notation],
 quarantined in its proof MANIFEST and tracked in its
 `+Fidelity-OPEN-postulates.adoc+`. Order-type fidelity to ψ₀(Ω_ω)
-remains OPEN there (`+D-2026-06-14+` stands). echo-types now carries
-exactly *one* quarantined postulate block, under (c).
+remains OPEN there (`+D-2026-06-14+` stands).
 
 === Notes
 
-The `+EchoDecorationBridge.agda+` module is tagged exploratory in the
-guardrail but contains no escape hatches; it is excluded from the
-guardrail’s "`no postulates`" rule for naming convenience (the
-`+-Postulated+` suffix would be misleading there). The trusted-base
-script does not flag this module because it scans for actual
-`+^[[:space:]]*postulate+` lines.
+The default-profile guardrail also covers the exploratory
+`+EchoDecorationBridge.agda+` module. The full-Cubical module is
+checked by its separate `+--cubical --safe+` CI job.
 
 === Independent ground-truth audit (2026-06-16)
 
@@ -105,14 +85,13 @@ zero postulates/holes in the cone) vs ~**15 orphaned files** (~8%). The
 often-cited "`676 files / 52k lines`" headline is inflated by
 `+.claude/worktrees/+` duplicate snapshots; real source ≈ 190 `+.agda+`
 files / ~36k lines.
-* *The quarantined postulates are correctly _outside_ the wired cone.*
-(Audit-time state. Since 2026-10-20 the `+Fidelity.agda+` file is no
-longer in this repository; see (d).)
-The audit independently confirms the two postulate-bearing files this
-ledger already lists — `+EchoImageFactorizationPropPostulated.agda+` (c)
-and `+Ordinal/Buchholz/Fidelity.agda+` (d) — are guardrail-exempt,
-`+--without-K+`-only, and imported by no `+All.agda+`, so the `+--safe+`
-kernel cone depends on neither. Nothing slipped into the wired layer.
+* *The quarantined postulates were outside the wired cone.*
+The audit found two postulate-bearing files,
+`+EchoImageFactorizationPropPostulated.agda+` and
+`+Ordinal/Buchholz/Fidelity.agda+`, which were guardrail-exempt,
+`+--without-K+`-only, and outside every `+All.agda+` import closure.
+See (a) for the parameterised compatibility module and (d) for the
+transfer of `+Fidelity.agda+` to the ordinal repository.
 * *⚠ Variance was open AT AUDIT TIME; RESOLVED 2026-06-20.* As of this
 audit (2026-06-16) the only variance material on `+main+` was the
 `+experimental/echo-additive/+` track (`+GradedComonad+` /

@@ -26,19 +26,15 @@ toc::[]
 
 == Why this module departs from the default profile
 
-The default profile is `--safe --without-K --cubical-compatible`. Under it,
-propositional truncation `∥_∥` cannot be constructed, because it is a higher
-inductive type. `EchoImageFactorizationPropPostulated` therefore assumes it
-through four postulates. Those postulates are a necessary axiom under the
-Trusted-Base Reduction Policy (`docs/proof-debt.adoc`).
+The default `--safe --without-K --cubical-compatible` profile takes
+propositional truncation as an explicit `TruncInterface` parameter.
+`EchoImageFactorizationPropPostulated` retains its historical name and
+accepts that interface from the caller. See `docs/proof-debt.adoc`.
 
-This module constructs `∥_∥` as a real higher inductive type under
-`--cubical`. It proves the four interface obligations, so the (epi, mono)
-image factorisation becomes a proof instead of a consequence of assumed laws.
-
-Agda forbids a `--cubical` module from importing a `--without-K` module that is
-not `--cubical-compatible`. The module therefore restates `TruncInterface`,
-`Echo`, `echo-intro` and the `ImageProp` content locally.
+This module uses full Cubical Agda to construct `∥_∥` as a higher
+inductive type. It restates `TruncInterface`, `Echo`, `echo-intro` and
+`ImageProp` locally, supplies all four interface fields and proves the
+(epi, mono) image factorisation with this instance.
 
 == What the profile establishes, and what it does not
 

@@ -40,7 +40,7 @@ ____
 | No-decoder theorem proved in `Echo.Unsectioned`
   (`no-decoder`, `no-recovery`, `kenneth-no-decoder`);
   negative control `verification/echo-family/UnsectionedMutant.agda`
-  must fail, and does.
+  is expected to fail at its marked equality proof.
 
 | *Warrant-domain echo*
   (partially sectioned)
@@ -74,7 +74,7 @@ attention arrived) is kept in prose and cross-references; the formal
 name is *unsectioned echo type*, so the concept is findable by people
 who have never met the dog.
 
-== The ladder (proved vs sketch)
+== The proof ladder
 
 Ground:: projection `f : A → B`, forgotten quantity `g : A → C`.
 
@@ -98,32 +98,48 @@ Rung 4, proved:: receipt = pinned fibre point; transport along a
   discrete, so attention arriving is an explicit attend step, not an
   identity path.
 
-Sketch, not claimed:: warrant-as-truncation (fibre a proposition ⟹
-  warrant for every `g`; small, formalisable now, recommended next
-  rung); HoTT equivalence `A ≃ Σ y, Echo f y` with funext/univalence
-  explicit, never assumed silently; homotopy fibre (path-space
-  equality instead of inductive `≡`), which changes rung 2's meaning
-  to decoder-up-to-path and needs care.
+Rung 5, warrant from propositionality:: a known point of a propositional
+  fibre warrants every `g`. A contractible fibre supplies its own centre.
+  A warrant for the identity function gives equality of the underlying
+  points of every pair of fibre inhabitants. See `prop-fibre→warrant`,
+  `contr-fibre→warrant` and `warrant-id-agree` in `Echo.UnsectionedSlice2`.
 
-Receipts: `Echo.Unsectioned` typechecks under
-`--safe --without-K --cubical-compatible` and full `--cubical`
-(Agda 2.9.0, 17/12/2026, exit 0, warning-free, no postulates, no
-library imports); the mutant negative control fails as required
-(exit 42). Theorem vs theory: the proved statements are about the
-definitions; whether a real protocol, lab pipeline or hand-raising
-satisfies them is empirical fit, earned with recorded evidence
-elsewhere.
+Rung 6, total space:: `total-qinv` gives a quasi-inverse and pointwise
+  round trips for the total-space map. `total-functions-equal` takes
+  `FunExt` explicitly and `total-types-equal` takes `Ua` explicitly.
+  These are the signatures in `Echo.UnsectionedSlice2`.
+
+Rung 7, homotopy fibre:: `Echo.UnsectionedSlice2` gives a no-decoder
+  theorem up to path, assuming a path structure on the observation and
+  payload types and congruence of the decoder. It gives pinned transport
+  and the inductive-equality instance. The separate `Echo.CubicalHFibre`
+  root defines the fibre with Cubical paths, proves that pinned transport
+  fixes the point, and gives the round trip from the source to the total
+  space and back.
+
+== Wiring and receipts
+
+`All.agda` imports both ordinary family modules and `Smoke.agda` pins
+selected results. The hosted cold check requires the decoder mutant and
+the three Slice 2 controls to fail at their marked equality proofs.
+The hosted Cubical job invokes `Echo.CubicalHFibre` separately with
+`--safe --without-K --cubical`. See
+link:../PROOF-STATUS.adoc[proof status].
+
+The 17 December 2026 local receipt reports that `Echo.Unsectioned`
+typechecked under `--safe --without-K --cubical-compatible` and full
+`--cubical` with Agda 2.9.0 (exit 0, warning-free, no postulates or
+library imports). Its decoder mutant exited 42. That receipt applies
+to the recorded run. A hosted receipt for this revision is pending.
+Whether a real protocol, lab pipeline or hand-raising scenario
+satisfies the definitions is an empirical question.
 
 == Where this is going
 
-. *Warrant-as-truncation* — the next rung, small and formalisable.
 . *Family completeness* — each species with its own receipts and
   negative controls, modules inside this repo sharing the
   load-bearing joints (total space, section = choice, no-decoder)
   rather than duplicating them across repos where definitions drift.
-. *HoTT lane* — equivalence and homotopy fibre with funext/univalence
-  as explicit hypotheses, keeping book HoTT and Cubical Agda lanes
-  separate.
 . *Bridges* — Martens (knowledge ≠ warrant) and Grothendieck
   (warrant must glue) remain design bridges, not claimed results.
 
@@ -139,5 +155,5 @@ Developers:: `Echo.Unsectioned` is self-contained (no imports, no
   postulates) so the ladder can be checked in isolation; integrate
   through the foundation contract, not the research sprawl.
 Theorists:: the identity claim and its falsifiability criteria in
-  the README govern what may be claimed; this page grades proved vs
-  sketch and claims nothing above its rung.
+  the README govern what may be claimed. Each rung states the scope
+  of its proof.

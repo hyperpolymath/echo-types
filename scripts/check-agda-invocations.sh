@@ -6,7 +6,7 @@ set -eu
 if [ "$#" -eq 0 ]; then
   # verify.sh delegates to tools/check-audit.sh. That runner constructs argv
   # arrays and is verified by execution, not this direct-command-only lint.
-  set -- .github/workflows/agda.yml scripts/check-grade3.sh Justfile
+  set -- .github/workflows/agda.yml scripts/check-grade3.sh scripts/check-echo-family-negatives.sh Justfile
 fi
 for file do
   test -r "$file" || { printf '%s: unreadable input\n' "$file" >&2; exit 1; }
@@ -38,9 +38,16 @@ FNR == 1 {
   for (key in arg) delete arg[key]
   n = split(line, fields, /[[:space:]]+/)
   for (i = 1; i <= n; i++) arg[fields[i]] = 1
-  cubical = ("proofs/agda/EchoImageFactorizationPropCubical.agda" in arg)
+  cubical = ("proofs/agda/EchoImageFactorizationPropCubical.agda" in arg ||
+             "proofs/agda/Echo/CubicalHFibre.agda" in arg)
   missing = !("--safe" in arg) || (cubical ? !("--cubical" in arg) : (!("--without-K" in arg) || !("--cubical-compatible" in arg)))
   forbidden = (!cubical && ("--cubical" in arg))
+  package_client = ("RecoveryClient.agda" in arg)
+  if (package_client) missing = missing || !("--no-default-libraries" in arg) || line !~ /(^|[[:space:]])--library-file=/
+  for (i = 1; i <= n; i++) {
+    if (fields[i] ~ /^--(erased-cubical($|=)|cubical=)/) forbidden = 1
+    if (package_client && fields[i] ~ /^(-[il]|--(include-path|library($|=)|no-libraries$))/) forbidden = 1
+  }
   split("--allow-unsolved-metas --with-K --no-without-K --type-in-type --no-termination-check --no-positivity-check", denied, " ")
   for (i in denied) if (denied[i] in arg) forbidden = 1
   if (missing || forbidden) {

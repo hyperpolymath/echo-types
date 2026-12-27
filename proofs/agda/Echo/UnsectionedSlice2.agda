@@ -80,10 +80,9 @@ kenneth-fibre-not-prop prop =
 ------------------------------------------------------------------------
 
 -- Quasi-inverse data (pointwise homotopies).  This much is free:
--- no funext, no univalence.  Price, stated plainly below: qinv
--- data is not a proposition and does not by itself give an
--- identity of types; upgrading to HoTT isEquiv (contractible
--- fibres) / univalence is where funext/univalence are spent.
+-- no funext, no univalence. Echo.Warrant.total-isEquiv also contracts
+-- the fibres of this particular map directly. The hypotheses below
+-- enter when asking for equality of functions or of types.
 record QInv {A B : Set} (f : A → B) : Set where
   field
     inv   : B → A
@@ -133,12 +132,9 @@ total-types-equal :
   Ua → ∀ {A B : Set} (f : A → B) → A ≡₁ Σ B (Echo f)
 total-types-equal ua f = ua (toTotal f) (total-qinv f)
 
--- What rung 6 does NOT claim: that QInv = isEquiv in general
--- (false without coherence/funext -- qinv is not well-behaved),
--- or that ua/FunExt hold in this module.  They are hypotheses a
--- cubical model discharges (funext and univalence are theorems
--- for Path), a book-HoTT model postulates, and this safe core
--- merely prices.
+-- No identification of the types of quasi-inverse and equivalence
+-- data is asserted. FunExt and Ua are explicit inputs. A Cubical
+-- result about Path would need a bridge to these local equalities.
 
 ------------------------------------------------------------------------
 -- Rung 7: homotopy fibre

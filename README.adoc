@@ -14,6 +14,18 @@
 
 Constructive Agda development treating proof-relevant fibers as first-class witnesses for structured information loss — loss that is not total erasure.
 
+== Recovery API for v1.0 (candidate)
+
+Use `open import Echo.V1` for the proposed stable interface.
+For an output `f`, a retained value `r` and a query `q`, a decoder
+has to answer `q x` from `(f x , r x)` on every source `x`.
+For example, a public label can survive erasure of a private bit.
+The observer sees both coordinates, so a private bit already exposed
+by the output cannot be hidden by changing the residue.
+
+See the link:docs/releases/v1.0.adoc[contract, limits and migration notes]
+and the link:verification/consumer/RecoveryClient.agda[external package example].
+
 == Overview
 
 The link:docs/audit/2026-11-06-research-cycle.adoc[November research cycle]
@@ -73,17 +85,16 @@ of way back, if any, the projection admits:
   warrant travels. "Receipt-pinned" names the remedy, not the type.
 |===
 
-The ladder for the unsectioned species is proved rung by rung in
-`proofs/agda/Echo/Unsectioned.agda` (fibre and total space;
-no-decoder theorem; warrant-domain partial section; receipt
-transport and drift), with a negative control that must fail under
-`verification/echo-family/`. Above the proved rungs, honestly
-labelled sketch: warrant-as-truncation (next), HoTT equivalence with
-funext/univalence explicit, and the homotopy fibre. Direction of
-travel, family tree, audiences and receipts:
-link:docs/echo-family.adoc[docs/echo-family.adoc]; plain-words
-glossary: link:wiki/Glossary.adoc[wiki/Glossary.adoc], canonical
-classified glossary: link:GLOSSARY.adoc[GLOSSARY.adoc].
+The unsectioned family is developed in `Echo.Unsectioned` and
+`Echo.UnsectionedSlice2`. A propositional fibre needs an actual
+point to give a warrant. `Echo.Warrant` translates witnesses in both
+directions and proves contractibility of each fibre of the total-space
+map directly. Function equality and type equality have separate,
+explicit hypotheses. The abstract path obstruction assumes congruence
+of the decoders. The concrete Cubical fibre and transport have a
+separate build. See link:docs/echo-family.adoc[the family guide],
+link:wiki/Glossary.adoc[the plain-language glossary] and
+link:GLOSSARY.adoc[the classified glossary].
 
 
 == The factorization
@@ -286,33 +297,27 @@ Criterion 2 is not established under this README's demand for results beyond gen
 
 == Build
 
-[source,bash]
-----
-# Core
-agda --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/Echo.agda
-
-# Main aggregate (does not include the separate experimental, narrowing or cubical roots)
-agda --safe --without-K --cubical-compatible -i proofs/agda proofs/agda/All.agda
-----
+Follow link:docs/build.adoc[the pinned build instructions] for Agda
+2.7.0.1, `standard-library` and `absolute-zero`. The ordinary roots
+are `proofs/agda/All.agda` and `proofs/agda/Smoke.agda`.
+Experimental, narrowing and full-Cubical roots are checked separately.
 
 == Installing as a library
 
-[source,bash]
-----
-git clone https://github.com/hyperpolymath/echo-types.git
-echo "$(pwd)/echo-types/echo-types.agda-lib" >> ~/.agda/libraries
-----
-
-Then in your project's `.agda-lib`:
+Pin a reviewed commit and register its `echo-types.agda-lib` alongside
+both library dependencies in an isolated registry as shown in the
+link:docs/build.adoc[external client walkthrough]. In your project's
+`.agda-lib` file use
 
 [source]
 ----
 name: my-project
-depend: standard-library echo-types
+depend: echo-types
 include: src
 ----
 
-Requires standard-library v2.3 or later registered alongside.
+The link:verification/consumer/RecoveryClient.agda[example client]
+imports `Echo.V1` and checks that the CNO bridge dependency resolves.
 
 == Documentation
 

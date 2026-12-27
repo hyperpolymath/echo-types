@@ -36,13 +36,10 @@ DENY_PRAGMA='TERMINATING|NON_TERMINATING|NON_COVERING|NO_POSITIVITY_CHECK|NO_UNI
 # OPTION flags that relax soundness / reintroduce K.
 DENY_FLAG='--type-in-type|--cumulativity|--allow-unsolved-metas|--no-positivity-check|--no-termination-check|--injective-type-constructors|--rewriting|--with-K|--no-without-K|--guardedness=off'
 
-# Exploratory modules exempt from guardrail checks (per
-# docs/echo-types/echo-kernel-note.adoc, these are deliberately
-# outside the kernel cone and use postulates by design).
-EXPLORATORY_EXEMPT=(
-  "EchoImageFactorizationPropPostulated"
+# The full-Cubical module is checked in its own --cubical --safe profile
+# by the CI cubical job (see docs/proof-profiles/cubical-island.adoc).
+DEFAULT_PROFILE_EXEMPT=(
   "EchoImageFactorizationPropCubical"
-  "EchoDecorationBridge"
 )
 
 strip_comments() {
@@ -71,11 +68,11 @@ strip_comments() {
   ' "$1"
 }
 
-is_exploratory_exempt() {
+is_default_profile_exempt() {
   local filename="$1"
   local basename="${filename%.*}"
   basename="${basename##*/}"
-  for exempt in "${EXPLORATORY_EXEMPT[@]}"; do
+  for exempt in "${DEFAULT_PROFILE_EXEMPT[@]}"; do
     if [ "$basename" = "$exempt" ]; then
       return 0
     fi
@@ -86,8 +83,8 @@ is_exploratory_exempt() {
 while IFS= read -r -d '' f; do
   rel="${f#./}"
 
-  # Skip exploratory/exempt modules
-  if is_exploratory_exempt "$f"; then
+  # Skip modules checked under a separate proof profile.
+  if is_default_profile_exempt "$f"; then
     continue
   fi
 
@@ -134,4 +131,4 @@ if [ "$fail" -ne 0 ]; then
   echo "guardrail: FAIL"
   exit 1
 fi
-echo "guardrail: OK — all $(find "$ROOT" -name '*.agda' | wc -l) modules declare --safe --without-K, no escape pragmas, no postulates (except exploratory: ${EXPLORATORY_EXEMPT[*]})"
+echo "guardrail: OK — all $(find "$ROOT" -name '*.agda' | wc -l) modules declare --safe --without-K, no escape pragmas, no postulates (separate profile: ${DEFAULT_PROFILE_EXEMPT[*]})"
