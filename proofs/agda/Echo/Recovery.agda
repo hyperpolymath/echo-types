@@ -103,7 +103,7 @@ solution→safe {low = low} (_ , _ , d , same) = safe-required {low = low} d sam
 safe→solution : ∀ {A B Q L : Set} {f : A → B} {q : A → Q} {low : A → L} →
   Safe low f → Safe low q → SafeSolution low f q
 safe→solution {Q = Q} {f = f} {q = q} {low = low} output query =
-  Q , q , keep-query f q , safe-canonical {low = low} {f = f} {q = q} output query
+  Q , q , keep-query f q , safe-canonical {low = low} output query
 
 -- Select sources with distinct query values in a single output fibre.
 -- The decoder forces an injection into the available residue alphabet.
