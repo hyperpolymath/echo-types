@@ -8,14 +8,14 @@
 -- not available under --cubical-compatible; that boundary is the
 -- point.  No postulates: funext/univalence are theorems for Path
 -- in cubical Agda, but this module does not import or invoke
--- them -- it only defines the fibre and its pinned transport.
+-- them. Both total-space round trips are direct paths.
 
 module Echo.CubicalHFibre where
 
 open import Agda.Builtin.Cubical.Path
   using (PathP; _≡_)
 open import Agda.Primitive.Cubical
-  using (Partial; i0; i1)
+  using (i0; i1; primIMin)
   renaming (primHComp to hcomp)
 
 refl : ∀ {A : Set} {x : A} → x ≡ x
@@ -30,8 +30,7 @@ record Σ (A : Set) (B : A → Set) : Set where
 open Σ public
 
 -- Homotopy fibre: receipt is a path f x ≡ y in the cubical sense
--- (a line in B), carrying higher structure the inductive ≡ of
--- slice 1 cannot see.
+-- (a line in B). We do not assume uniqueness of paths.
 HFibre : ∀ {A B : Set} → (A → B) → B → Set
 HFibre {A} f y = Σ A λ x → f x ≡ y
 
@@ -51,9 +50,7 @@ h-transport-preserves-point :
   fst (h-transport p e) ≡ fst e
 h-transport-preserves-point p (x , q) = refl
 
--- Total space maps, as slice 1; equivalence upgrade in cubical
--- land is where Glue/univalence theorems would be spent, and is
--- deliberately not invoked here.
+-- Total space maps as in slice 1. No equality of types is asserted.
 toTotalH : ∀ {A B : Set} (f : A → B) → A → Σ B (HFibre f)
 toTotalH f x = f x , (x , refl)
 
@@ -64,3 +61,11 @@ totalH-roundtrip₁ :
   ∀ {A B : Set} (f : A → B) (x : A) →
   fromTotalH f (toTotalH f x) ≡ x
 totalH-roundtrip₁ f x = refl
+
+-- At i0 the prefix is the constant path at f x. At i1 it is p itself.
+-- Along the way its endpoint is p i, precisely the first component.
+totalH-roundtrip₂ :
+  ∀ {A B : Set} (f : A → B) (t : Σ B (HFibre f)) →
+  toTotalH f (fromTotalH f t) ≡ t
+totalH-roundtrip₂ f (y , (x , p)) i =
+  p i , (x , λ j → p (primIMin i j))

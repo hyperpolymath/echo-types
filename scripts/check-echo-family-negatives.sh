@@ -23,7 +23,7 @@ expect_refl_rejected() {
 
   # Agda 2.7.0.1 reserves 42 for typechecking errors, including some
   # setup failures. Require the term mismatch at this proof expression.
-  if [ "$status" -eq 42 ] && awk -v location="${fixture##*/}:$line," '
+  if [[ "$status" -eq 42 ]] && awk -v location="${fixture##*/}:$line," '
     index($0, location) && /:[0-9]+,[0-9]+(-[0-9]+)?$/ { target = 1; next }
     target { message = message " " $0 }
     END {
