@@ -103,19 +103,26 @@ Rung 5, warrant from propositionality:: a known point of a propositional
   A warrant for the identity function gives equality of the underlying
   points of every pair of fibre inhabitants. See `prop-fibre→warrant`,
   `contr-fibre→warrant` and `warrant-id-agree` in `Echo.UnsectionedSlice2`.
+  With an explicit set assumption on the codomain,
+  `Echo.Warrant.identity-warrant→contr` also identifies the receipts,
+  giving a contractible fibre. A query decoder yields a warrant when
+  supplied with a point of the joint fibre (`recovery→warrant`).
 
 Rung 6, total space:: `total-qinv` gives a quasi-inverse and pointwise
   round trips for the total-space map. `total-functions-equal` takes
   `FunExt` explicitly and `total-types-equal` takes `Ua` explicitly.
   These are the signatures in `Echo.UnsectionedSlice2`.
+  `Echo.Warrant.total-isEquiv` proves contractibility of each fibre of
+  this total-space map by direct induction, without either hypothesis.
 
 Rung 7, homotopy fibre:: `Echo.UnsectionedSlice2` gives a no-decoder
   theorem up to path, assuming a path structure on the observation and
   payload types and congruence of the decoder. It gives pinned transport
   and the inductive-equality instance. The separate `Echo.CubicalHFibre`
   root defines the fibre with Cubical paths, proves that pinned transport
-  fixes the point, and gives the round trip from the source to the total
-  space and back.
+  fixes the point, and gives both total-space round trips. The path
+  back to a given pair grows its receipt from the constant path to the
+  original path using interval minimum.
 
 == Wiring and receipts
 
@@ -130,7 +137,11 @@ The 17 December 2026 local receipt reports that `Echo.Unsectioned`
 typechecked under `--safe --without-K --cubical-compatible` and full
 `--cubical` with Agda 2.9.0 (exit 0, warning-free, no postulates or
 library imports). Its decoder mutant exited 42. That receipt applies
-to the recorded run. A hosted receipt for this revision is pending.
+to the recorded run. The
+https://github.com/hyperpolymath/echo-types/actions/runs/53035662750/job/164222548837[Agda 2.7.0.1 cold run on e91c294]
+checked the ordinary roots and rejected each of the four mutant claims
+at its marked proof. See link:releases/v1.0.adoc[the release evidence]
+for the separate Cubical profile.
 Whether a real protocol, lab pipeline or hand-raising scenario
 satisfies the definitions is an empirical question.
 

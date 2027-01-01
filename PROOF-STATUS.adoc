@@ -28,6 +28,14 @@ on 2026-10-20.
 
 == Current proof wiring
 
+* *Recovery contract.* `Echo.V1` exposes query recovery, the safety
+  criterion, least joint view and finite bound. `Echo.RecoveryExamples`
+  exercises both safety obstructions and a tight example.
+  `Echo.Warrant` connects reached views to warrants, proves the
+  identity-warrant converse under a set assumption on the codomain
+  and proves `total-isEquiv` by induction. See the
+  link:docs/releases/v1.0.adoc[scope of the v1 contract].
+
 * *Propositional image factorisation (echo-types#382).* The historical
   `EchoImageFactorizationPropPostulated` module takes a caller-supplied
   `TruncInterface` in place of its four former postulates. It is in the
@@ -43,10 +51,14 @@ on 2026-10-20.
   `Echo.CubicalHFibre` as a separate root with
   `--safe --without-K --cubical`. That root defines the path-space fibre
   and proves that base-path transport preserves its pinned point.
+  Both total-space round trips are paths, with no univalence input.
 
-This records the entrypoints and source changes. A hosted receipt for this
-revision is pending. The dated results below continue to describe their
-recorded source revisions.
+For the first v1 candidate on `e91c294`, the
+https://github.com/hyperpolymath/echo-types/actions/runs/53035662750[hosted proof run]
+checked the aggregate, package client, separate Cubical roots and four
+negative controls. This predates the added Cubical reverse round trip.
+See link:docs/releases/v1.0.adoc[the precise evidence boundary].
+The dated results below describe their recorded revisions.
 
 == Proof Witness Grades (PROOF-POLICY §8)
 
