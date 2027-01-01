@@ -85,6 +85,59 @@ alone cannot determine a minimum storage cost.
 
 == Release evidence
 
+=== First green recovery revision
+
+https://github.com/hyperpolymath/echo-types/commit/e91c294c73e22e44c7357dab59fe8b173a12d3f0[`e91c294`]
+includes the argument-order repair in PR 406. The earlier PR 404 head
+failed Agda elaboration. The following receipts apply to the repaired
+revision.
+
+* https://github.com/hyperpolymath/echo-types/actions/runs/53035662750/job/164222548917[Agda 2.7.0.1 and external client]
+  checked the public module, examples, warrant bridge and explicit
+  truncation consumer, then compiled the client outside the checkout.
+* https://github.com/hyperpolymath/echo-types/actions/runs/53035662750/job/164222548837[Cold verification]
+  also rejected the decoder mutant and the three independent Slice 2
+  claims at their marked equalities.
+* https://github.com/hyperpolymath/echo-types/actions/runs/53035662750/job/164222548836[Full Cubical]
+  checked the image and Path roots. This receipt predates
+  `totalH-roundtrip₂`, which needs its own revision's check.
+* https://github.com/hyperpolymath/echo-types/actions/runs/53036480617[Estate CI gate]
+  reported all 27 required checks passed. The
+  https://github.com/hyperpolymath/echo-types/actions/runs/53035662750[proof workflow]
+  includes experimental, narrowing, Lean and Rocq checks. The independent
+  rechecks are scoped to their own examples.
+
+The candidate preserves the link:../../roadmap.adoc[identity verdict].
+The distinct-phenomenon and canonical-example gates are provisional.
+The narrowed characteristic-family result does not establish positive
+identity. The recovery and safety results above are constructive
+statements about ordinary fibres and factorisation.
+
+=== Repository findings
+
+On 1 January 2027, the GitHub inventory for the repaired revision had
+zero open Dependabot and secret-scanning alerts. Four repository-level
+Scorecard findings were still open. Retain them for independent review.
+
+[cols="1,3",options="header"]
+|===
+|Finding |Disposition
+|https://github.com/hyperpolymath/echo-types/security/code-scanning/189[Branch protection]
+|Review ruleset coverage and bypass authority with the owner. A passing
+gate on a later commit cannot certify how an earlier merge occurred.
+|https://github.com/hyperpolymath/echo-types/security/code-scanning/3[Code review]
+|Keep the review trail with each candidate. Automated review does not
+establish independent human approval.
+|https://github.com/hyperpolymath/echo-types/security/code-scanning/6[Fuzzing]
+|The negative Agda controls are deterministic. Evaluate fuzzing separately
+for executable parsers and tooling. No fuzzing coverage is claimed.
+|https://github.com/hyperpolymath/echo-types/security/code-scanning/4[Best Practices badge]
+|External project attestation requires a maintainer assessment.
+No badge is claimed.
+|===
+
+=== Final revision
+
 Require hosted checks on the candidate and verify the merged revision
 before drafting. Inspect the normal and cold roots, external client,
 four source-located negative controls, experimental and narrowing roots,
